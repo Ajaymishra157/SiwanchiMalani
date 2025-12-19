@@ -1,0 +1,17 @@
+import { View, Text } from 'react-native'
+import React from 'react'
+import {  createStackNavigator } from '@react-navigation/stack';
+
+
+
+
+const Navigation_ManageJobs = () => {
+    const Stack1 = createStackNavigator();
+  return (
+      <Stack1.Navigator>
+        <Stack1.Screen name="MyJobList" component={MyJobList} options={{headerShown:false}}/>
+      </Stack1.Navigator>
+  )
+}
+
+export default Navigation_ManageJobs
