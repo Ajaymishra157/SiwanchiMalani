@@ -1,41 +1,77 @@
-import { View, Text, ScrollView, TextInput, TouchableOpacity, Modal, StyleSheet, FlatList, Alert, Image, KeyboardAvoidingView } from 'react-native'
+import { View, Text, ScrollView, TextInput, TouchableOpacity, Modal, StyleSheet, FlatList, KeyboardAvoidingView, Platform, Keyboard } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import Header2 from '../../Common/Header2'
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_ENDPOINTS } from '../../Constant/ApiConstant';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import Entypo from 'react-native-vector-icons/Entypo';
+
 
 const Registration = () => {
     const navigation = useNavigation();
     const route = useRoute();
     const id = route.params.id;
-    const [firstname, setfirstname] = useState(null);
-    const [secondName, setsecondName] = useState(null);
 
-    const [surname, setsurname] = useState(null);
+    // Form states
+    const [firstname, setfirstname] = useState('');
+    const [secondName, setsecondName] = useState('');
+    const [surname, setsurname] = useState('');
+
+    // Dropdown states
     const [surnameList, setSurnameList] = useState([]);
+    console.log("fetch surname list do na", surnameList);
     const [originalsurnamelist, setOriginalsurnamelist] = useState([]);
+    const [city, setcity] = useState('Please select...');
+    const [Nativecity, setNativecity] = useState('Please select...');
+
+    // Modal states
     const [surnameModal, setSurnameModal] = useState(false);
-
-    const downimg = require("../../../assets/downarrow.png");
-    const closelogo = require("../../../assets/close.png");
-
-    const [cityModal, setCityModal] = useState(null);
-    const [city, setcity] = useState("Please select...")
-    const cityList = [{ "City": "Surat" }, { "City": "Baroda" }, { "City": "Ahmedabad" }, { "City": "Kach" }, { "City": "Gandhinagar" }, { "City": "Hyderabad" }, { "City": "Mumbai" }, { "City": "Pune" }, { "City": "Chennai" }, { "City": "Bengaluru" }, { "City": "Kochi" }, { "City": "Kolkata" }, { "City": "Agra" }, { "City": "Ayodhya" }, { "City": "Varanashi" }, { "City": "Kullu" }, { "City": "Muri" }, { "City": "Ranchi" }, { "City": "Jalandhar" }, { "City": "Amritsar" }, { "City": "Patna" }, { "City": "Bhagalpur" }]
-
+    const [cityModal, setCityModal] = useState(false);
     const [nativeCityModal, setNativeCityModal] = useState(false);
-    const [Nativecity, setNativecity] = useState("Please select...")
-    const nativeCityList = [{ "City": "Surat" }, { "City": "Baroda" }, { "City": "Ahmedabad" }, { "City": "Kach" }, { "City": "Gandhinagar" }, { "City": "Kullu" }, { "City": "Muri" }, { "City": "Ranchi" }, { "City": "Jalandhar" }, { "City": "Amritsar" }, { "City": "Patna" }, { "City": "Bhagalpur" }]
 
-    const [img, setimg] = useState(null);
+    // Search states
+    const [surnameSearch, setSurnameSearch] = useState('');
+    const [citySearch, setCitySearch] = useState('');
+    const [nativeCitySearch, setNativeCitySearch] = useState('');
 
+    // Error states
+    const [firstnameerror, setFirstNameError] = useState(false);
+    const [middleNameError, setMiddleNameError] = useState(false);
+    const [lastNameError, setLastNameError] = useState(false);
+    const [cityerror, setCityError] = useState(false);
+    const [nativecityError, setNativeCityError] = useState(false);
 
-    const colorHead = "black";
-    const colorVal = "black";
+    const [keyboardVisible, setKeyboardVisible] = useState(false);
 
     const [userId, setUserID] = useState(null);
 
+    // City data
+    const cityList = [
+        "Surat", "Baroda", "Ahmedabad", "Kach", "Gandhinagar", "Hyderabad",
+        "Mumbai", "Pune", "Chennai", "Bengaluru", "Kochi", "Kolkata",
+        "Agra", "Ayodhya", "Varanashi", "Kullu", "Muri", "Ranchi",
+        "Jalandhar", "Amritsar", "Patna", "Bhagalpur"
+    ].map(city => ({ City: city }));
+
+    const nativeCityList = [
+        "Surat", "Baroda", "Ahmedabad", "Kach", "Gandhinagar",
+        "Kullu", "Muri", "Ranchi", "Jalandhar", "Amritsar",
+        "Patna", "Bhagalpur"
+    ].map(city => ({ City: city }));
+
+    // Colors
+    const colors = {
+        primary: '#007AFF',
+        primaryDark: '#007AFF',
+        text: '#1a1a1a',
+        textLight: '#666',
+        border: '#ddd',
+        background: '#f8f9fa',
+        error: '#dc3545',
+        white: '#fff',
+        modalBackground: 'rgba(0, 0, 0, 0.5)'
+    };
 
     useFocusEffect(
         React.useCallback(() => {
@@ -53,6 +89,41 @@ const Registration = () => {
         }, [userId])
     );
 
+    useEffect(() => {
+        const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+            setKeyboardVisible(true);
+        });
+        const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+            setKeyboardVisible(false);
+        });
+
+        return () => {
+            keyboardDidShowListener.remove();
+            keyboardDidHideListener.remove();
+        };
+    }, []);
+
+    // Filter functions
+    const getFilteredCities = () => {
+        if (!citySearch) return cityList;
+        return cityList.filter(city =>
+            city.City.toLowerCase().includes(citySearch.toLowerCase())
+        );
+    };
+
+    const getFilteredNativeCities = () => {
+        if (!nativeCitySearch) return nativeCityList;
+        return nativeCityList.filter(city =>
+            city.City.toLowerCase().includes(nativeCitySearch.toLowerCase())
+        );
+    };
+
+    const getFilteredSurnames = () => {
+        if (!surnameSearch) return surnameList;
+        return surnameList.filter(item =>
+            item.surname.toLowerCase().includes(surnameSearch.toLowerCase())
+        );
+    };
 
     const goTonextform = async () => {
         const response = await fetch(API_ENDPOINTS.FIRST_HALF_REGISTRATION, {
@@ -75,97 +146,50 @@ const Registration = () => {
             await AsyncStorage.setItem("userId", id);
             navigation.navigate("Registration2", { id });
         }
-    }
-
-    const [searchtext, setsearchText] = useState(null);
-    const [datatoShow, setDataToShow] = useState([]);
-
-    useEffect(() => {
-        if (!searchtext) {
-            setDataToShow(cityList)
-        }
-        else {
-            const filteredCities = cityList.filter(city =>
-                city.City.toLowerCase().includes(searchtext.toLowerCase())
-            );
-            setDataToShow(filteredCities)
-
-        }
-
-    }, [searchtext])
-
-    const [nativeSearch, setNativeSearch] = useState(null);
-    const [nativedatatoShow, setnativeDataToShow] = useState([]);
-
-
-    useEffect(() => {
-        if (!nativeSearch) {
-            setnativeDataToShow(nativeCityList)
-        }
-        else {
-            const filteredCities = nativeCityList.filter(city =>
-                city.City.toLowerCase().includes(nativeSearch.toLowerCase())
-            );
-            setnativeDataToShow(filteredCities)
-
-        }
-
-    }, [nativeSearch])
-    useEffect(() => {
-        if (searchtext) {
-            setSurnameList(originalsurnamelist.filter(item => item.surname.toLowerCase().includes(searchtext.toLowerCase())));
-        } else {
-            setSurnameList(originalsurnamelist);
-        }
-    }, [searchtext, originalsurnamelist]);
-
-    const [firstnameerror, setFirstNameError] = useState(false);
-    const [middleNameError, setMiddleNameError] = useState(false)
-    const [lastNameError, setLastNameError] = useState(false);
-    const [cityerror, setCityError] = useState(false);
-    const [nativecityError, setNativeCityError] = useState(false);
+    };
 
     const validator = () => {
-        if (!(firstname && secondName && surname && city != "Please select..." && Nativecity != "Please select...")) {
-            if (!firstname) {
-                setFirstNameError(true)
-            }
-            else {
-                setFirstNameError(false)
-            }
+        let isValid = true;
 
-            if (!secondName) {
-                setMiddleNameError(true)
-            }
-            else {
-                setMiddleNameError(false)
-            }
-
-            if (!surname) {
-                setLastNameError(true)
-            }
-            else {
-                setLastNameError(false)
-            }
-
-            if (city == "Please select...") {
-                setCityError(true)
-            }
-            else {
-                setCityError(false)
-            }
-
-            if (Nativecity == "Please select...") {
-                setNativeCityError(true)
-            }
-            else {
-                setNativeCityError(false)
-            }
+        if (!firstname) {
+            setFirstNameError(true);
+            isValid = false;
+        } else {
+            setFirstNameError(false);
         }
-        else {
+
+        if (!secondName) {
+            setMiddleNameError(true);
+            isValid = false;
+        } else {
+            setMiddleNameError(false);
+        }
+
+        if (!surname) {
+            setLastNameError(true);
+            isValid = false;
+        } else {
+            setLastNameError(false);
+        }
+
+        if (city === "Please select...") {
+            setCityError(true);
+            isValid = false;
+        } else {
+            setCityError(false);
+        }
+
+        if (Nativecity === "Please select...") {
+            setNativeCityError(true);
+            isValid = false;
+        } else {
+            setNativeCityError(false);
+        }
+
+        if (isValid) {
             goTonextform();
         }
-    }
+    };
 
     const fetchSurnameList = async () => {
         const response = await fetch(API_ENDPOINTS.SURNAME_LIST, {
@@ -177,8 +201,8 @@ const Registration = () => {
         });
         const result = await response.json();
         if (result.code == "200") {
-            setOriginalsurnamelist(result.payload)
-            setSurnameList(result.payload); // Update to match actual response structure
+            setOriginalsurnamelist(result.payload);
+            setSurnameList(result.payload);
         } else {
             console.log("code 400");
         }
@@ -188,205 +212,831 @@ const Registration = () => {
         fetchSurnameList();
     }, []);
 
+
+
+    const renderCityItem = ({ item, isNative = false }) => {
+        const isSelected = isNative ? Nativecity === item.City : city === item.City;
+        const onPress = () => {
+            if (isNative) {
+                setNativecity(item.City);
+                setNativeCityModal(false);
+                setNativeCitySearch('');
+            } else {
+                setcity(item.City);
+                setCityModal(false);
+                setCitySearch('');
+            }
+        };
+
+        return (
+            <TouchableOpacity
+                style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    padding: 15,
+                    marginHorizontal: 10,
+                    marginVertical: 5,
+                    borderRadius: 10,
+                    backgroundColor: isSelected ? colors.primary + '15' : colors.white,
+                    borderWidth: 1,
+                    borderColor: isSelected ? colors.primary : colors.border,
+                }}
+                onPress={onPress}
+            >
+                <View style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 10,
+                    borderWidth: 2,
+                    borderColor: isSelected ? colors.primary : colors.border,
+                    marginRight: 12,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}>
+                    {isSelected && (
+                        <View style={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: 5,
+                            backgroundColor: colors.primary,
+                        }} />
+                    )}
+                </View>
+                <Text style={{
+                    fontSize: 16,
+                    fontFamily: "Inter-Medium",
+                    color: isSelected ? colors.primary : colors.text,
+                }}>
+                    {item.City}
+                </Text>
+            </TouchableOpacity>
+        );
+    };
+
+    const renderSurnameItem = ({ item }) => {
+        const isSelected = surname === item.surname;
+        return (
+            <TouchableOpacity
+                style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    padding: 15,
+                    marginHorizontal: 10,
+                    marginVertical: 5,
+                    borderRadius: 10,
+                    backgroundColor: isSelected ? colors.primary + '15' : colors.white,
+                    borderWidth: 1,
+                    borderColor: isSelected ? colors.primary : colors.border,
+                }}
+                onPress={() => {
+                    setsurname(item.surname);
+                    setSurnameModal(false);
+                    setSurnameSearch('');
+                }}
+            >
+                <View style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 10,
+                    borderWidth: 2,
+                    borderColor: isSelected ? colors.primary : colors.border,
+                    marginRight: 12,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}>
+                    {isSelected && (
+                        <View style={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: 5,
+                            backgroundColor: colors.primary,
+                        }} />
+                    )}
+                </View>
+                <Text style={{
+                    fontSize: 16,
+                    fontFamily: "Inter-Medium",
+                    color: isSelected ? colors.primary : colors.text,
+                }}>
+                    {item.surname}
+                </Text>
+            </TouchableOpacity>
+        );
+    };
+
     return (
-        <KeyboardAvoidingView style={{ flex: 1 }}>
 
-            <View style={{ flex: 1 }}>
-                <Header2 />
-                <ScrollView keyboardShouldPersistTaps="handled">
-                    <View style={{ gap: 10, padding: 15, backgroundColor: "white", width: "95%", alignSelf: "center", marginTop: 10, borderRadius: 5 }}>
+        <View style={{ backgroundColor: colors.white }}>
+            <Header2 />
 
-                        <View>
-                            <Text style={{ color: colorHead, fontSize: 18, fontFamily: "Inter-SemiBold" }}>Full Name</Text>
-                            <View style={{ marginTop: 10, borderWidth: 1, borderRadius: 5, borderColor: "gray" }}>
-
-                                <TouchableOpacity onPress={() => setSurnameModal(true)} style={{ borderRadius: 5, flexDirection: "row", justifyContent: "space-between", backgroundColor: "white", borderBottomColor: "gray", borderBottomWidth: 1, padding: 5, paddingVertical: 10, alignItems: "center", paddingRight: 20 }}>
-                                    <Text style={{ color: colorVal, fontSize: 17, fontFamily: "Inter-Regular" }}>{surname ? surname : "Select surname(gotra)"}</Text>
-                                    <Image source={require("../../../assets/downarrow.png")} style={{ height: 20, width: 20 }} />
-                                </TouchableOpacity>
-
-                                <TextInput placeholderTextColor={"gray"} placeholder='First Name' onChangeText={(fn) => setfirstname(fn)} style={{ borderBottomColor: "gray", borderBottomWidth: 1, fontSize: 17, color: colorVal, fontFamily: "Inter-Regular" }} />
-                                <TextInput placeholderTextColor={"gray"} placeholder='Father/Husband Name' onChangeText={(sn) => setsecondName(sn)} style={{ fontSize: 17, color: colorVal, fontFamily: "Inter-Regular" }} />
-                            </View>
-                            {
-                                firstnameerror ? <Text style={{ color: "red", fontSize: 12, fontFamily: "Inter-Regular" }}>Please enter first name</Text> : middleNameError ? <Text style={{ color: "red", fontSize: 12, fontFamily: "Inter-Regular" }}>Please enter father/husband name</Text> : lastNameError ? <Text style={{ color: "red", fontSize: 12, fontFamily: "Inter-Regular" }}>Please enter surname (gotra)</Text> : <></>
-                            }
-                        </View>
-
-                        <View style={{ marginTop: 10 }}>
-                            <Text style={{ color: colorHead, fontSize: 18, fontFamily: "Inter-SemiBold" }}>City</Text>
-                            <TouchableOpacity onPress={() => setCityModal(true)} style={{ borderRadius: 5, flexDirection: "row", justifyContent: "space-between", backgroundColor: "white", borderWidth: 1, borderColor: "gray", padding: 5, alignItems: "center", paddingRight: 20, paddingVertical: 5 }}>
-                                <Text style={{ color: 'gray', fontSize: 18, fontFamily: "Inter-SemiBold" }}>{city}</Text>
-                                <Image source={downimg} style={{ height: 20, width: 20 }} />
-                            </TouchableOpacity>
-                            {
-                                cityerror ? <Text style={{ color: "red", fontSize: 12, fontFamily: "Inter-Regular" }}> Please select city </Text> : <></>
-                            }
-                        </View>
-
-                        <View style={{ marginTop: 10 }}>
-                            <Text style={{ color: colorHead, fontSize: 18, fontFamily: "Inter-SemiBold" }}>Native City</Text>
-                            <TouchableOpacity onPress={() => setNativeCityModal(!nativeCityModal)} style={{ borderRadius: 5, flexDirection: "row", justifyContent: "space-between", backgroundColor: "white", borderWidth: 1, borderColor: "gray", padding: 5, alignItems: "center", paddingRight: 20, paddingVertical: 5 }}>
-                                <Text style={{ color: 'gray', fontSize: 18, fontFamily: "Inter-SemiBold" }}>{Nativecity}</Text>
-                                <Image source={downimg} style={{ height: 20, width: 20 }} />
-                            </TouchableOpacity>
-                            {
-                                nativecityError ? <Text style={{ color: "red", fontSize: 12, fontFamily: "Inter-Regular" }}> Please select native city </Text> : <></>
-                            }
-                        </View>
-
-                        <View style={{ alignItems: "center", marginTop: 10 }}>
-                            <TouchableOpacity onPress={validator} style={{ paddingHorizontal: 20, paddingVertical: 8, backgroundColor: "#e35b13", borderRadius: 5 }}>
-                                <Text style={{ color: "white", fontSize: 18, fontFamily: "Inter-Bold" }}>Save and Next</Text>
-                            </TouchableOpacity>
-                        </View>
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: keyboardVisible ? 100 : 50, flexGrow: 1, }}
+            >
+                <View style={{
+                    padding: 20,
+                    backgroundColor: colors.white,
+                }}>
+                    {/* Form Header */}
+                    <View style={{ marginBottom: 25, justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{
+                            fontSize: 24,
+                            fontFamily: "Inter-Bold",
+                            color: colors.text,
+                            marginBottom: 5,
+                        }}>
+                            Complete Your Profile
+                        </Text>
+                        <Text style={{
+                            fontSize: 14,
+                            fontFamily: "Inter-Regular",
+                            color: colors.textLight,
+                        }}>
+                            Please Provide Your Basic Information to continue
+                        </Text>
                     </View>
 
-                    <Modal
-                        animationType="slide"
-                        transparent={true}
-                        visible={cityModal}
-                        onRequestClose={() => { setCityModal(!cityModal) }}>
-                        <View style={{ backgroundColor: "rgba(0,0,0,0.5)", flex: 1 }}>
-                            <TouchableOpacity activeOpacity={1} style={{ flex: 1, justifyContent: "flex-end", alignItems: "center", backgroundColor: "rgba(0,0,0,0.7)" }}>
-                                <View style={{ alignItems: "flex-end", width: "90%", marginBottom: 10 }}>
-                                    <TouchableOpacity onPress={() => setCityModal(false)} >
-                                        <Image source={closelogo} style={{ height: 30, width: 30 }} />
-                                    </TouchableOpacity>
-                                </View>
+                    {/* Full Name Section */}
+                    <View style={{ marginBottom: 25 }}>
+                        <Text style={{
+                            fontSize: 16,
+                            fontFamily: "Inter-SemiBold",
+                            color: colors.text,
+                            marginBottom: 12,
+                        }}>
+                            Full Name
+                        </Text>
 
-                                <View style={{ borderColor: "gray", borderWidth: 1, height: 350, width: "90%", backgroundColor: "white", paddingVertical: 10, borderRadius: 5 }}>
+                        {/* Surname Dropdown */}
+                        <TouchableOpacity
+                            style={{
+                                borderWidth: 1,
+                                borderColor: lastNameError ? colors.error : colors.border,
+                                borderRadius: 12,
+                                paddingHorizontal: 16,
+                                paddingVertical: 14,
+                                marginBottom: lastNameError ? 2 : 12,
+                                backgroundColor: colors.background,
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                            }}
+                            onPress={() => setSurnameModal(true)}
+                        >
+                            <Text style={{
+                                fontSize: 16,
+                                fontFamily: "Inter-Regular",
+                                color: surname ? colors.text : colors.textLight,
+                            }}>
+                                {surname || "Select surname (gotra)"}
+                            </Text>
+                            <Ionicons
+                                name={surnameModal ? 'chevron-up' : 'chevron-down'}
+                                size={22}
+                                color={colors.textLight}
+                            />
 
-                                    <View style={{ width: "90%", alignSelf: "center", marginBottom: 10 }}>
-                                        <TextInput onChangeText={(txt) => setsearchText(txt)} placeholder='Search City' placeholderTextColor={"white"} style={{ fontSize: 18, color: "white", borderRadius: 20, borderColor: "white", borderWidth: 1, marginTop: 10, backgroundColor: "#e35b13", fontFamily: "Inter-Bold", paddingLeft: 20 }} />
-                                    </View>
+                        </TouchableOpacity>
 
-                                    <FlatList
-                                        data={datatoShow}
-                                        renderItem={({ item, index }) => (
-                                            <TouchableOpacity style={{ paddingLeft: 20, width: "100%", alignSelf: "center", height: 50, borderBottomWidth: 1, justifyContent: "center", backgroundColor: city == item.City ? "#e35b13" : "white", borderBlockColor: "#DBDDE0" }} onPress={() => { setcity(item.City); setCityModal(!cityModal); setsearchText(null) }}>
-                                                <View>
-                                                    <Text style={{ color: city == item.City ? "white" : "black", fontSize: 18, paddingLeft: 10, fontFamily: "Inter-Regular" }}>{item.City}</Text>
-                                                </View>
-                                            </TouchableOpacity>
-                                        )}
-                                    />
-
-                                </View>
-                            </TouchableOpacity>
+                        {lastNameError && (
+                            <Text style={{
+                                color: colors.error,
+                                fontSize: 12,
+                                fontFamily: "Inter-Regular",
+                                marginBottom: 10, paddingLeft: 10
+                            }}>
+                                Please select surname (gotra)
+                            </Text>
+                        )}
+                        {/* First Name Input */}
+                        <View style={{
+                            borderWidth: 1,
+                            borderColor: firstnameerror ? colors.error : colors.border,
+                            borderRadius: 12,
+                            marginBottom: firstnameerror ? 2 : 12,
+                            overflow: 'hidden',
+                        }}>
+                            <TextInput
+                                value={firstname}
+                                onChangeText={(fn) => {
+                                    setfirstname(fn);
+                                    if (fn) setFirstNameError(false);
+                                }}
+                                placeholder="First Name"
+                                placeholderTextColor={colors.textLight}
+                                style={{
+                                    paddingHorizontal: 16,
+                                    paddingVertical: 14,
+                                    fontSize: 16,
+                                    fontFamily: "Inter-Regular",
+                                    color: colors.text,
+                                    backgroundColor: colors.white,
+                                }}
+                            />
                         </View>
-                    </Modal>
 
+                        {firstnameerror && (
+                            <Text style={{
+                                color: colors.error,
+                                fontSize: 12,
+                                fontFamily: "Inter-Regular",
+                                marginBottom: 10, paddingLeft: 10
+                            }}>
+                                Please enter first name
+                            </Text>
+                        )}
 
-
-                    <Modal
-                        animationType="slide"
-                        transparent={true}
-                        visible={nativeCityModal}
-                        onRequestClose={() => { setNativeCityModal(!nativeCityModal) }}>
-                        <View style={{ backgroundColor: "rgba(0,0,0,0.5)", flex: 1 }}>
-                            <TouchableOpacity activeOpacity={1} style={{ flex: 1, justifyContent: "flex-end", alignItems: "center", backgroundColor: "rgba(0,0,0,0.7)" }}>
-                                <View style={{ alignItems: "flex-end", width: "90%", marginBottom: 10 }}>
-                                    <TouchableOpacity onPress={() => setNativeCityModal(false)} >
-                                        <Image source={closelogo} style={{ height: 30, width: 30 }} />
-                                    </TouchableOpacity>
-                                </View>
-
-                                <View style={{ borderColor: "gray", borderWidth: 1, height: 350, width: "90%", backgroundColor: "white", paddingVertical: 10, borderRadius: 5 }}>
-
-                                    <View style={{ width: "90%", alignSelf: "center", marginBottom: 10 }}>
-                                        <TextInput onChangeText={(txt) => setNativeSearch(txt)} placeholder='Search City' placeholderTextColor={"white"} style={{ fontSize: 18, color: "white", borderRadius: 20, borderColor: "white", borderWidth: 1, marginTop: 10, backgroundColor: "#e35b13", fontFamily: "Inter-Bold", paddingLeft: 20 }} />
-                                    </View>
-
-                                    <FlatList
-                                        data={nativedatatoShow}
-                                        renderItem={({ item, index }) => (
-                                            <TouchableOpacity style={{ paddingLeft: 20, width: "100%", alignSelf: "center", height: 50, borderBottomWidth: 1, justifyContent: "center", backgroundColor: Nativecity == item.City ? "#e35b13" : "white", borderBlockColor: "#DBDDE0" }} onPress={() => { setNativecity(item.City); setNativeCityModal(!nativeCityModal); setNativeSearch(null) }}>
-                                                <View>
-                                                    <Text style={{ color: Nativecity == item.City ? "white" : "black", fontSize: 18, paddingLeft: 10, fontFamily: "Inter-Regular" }}>{item.City}</Text>
-                                                </View>
-                                            </TouchableOpacity>
-                                        )}
-                                    />
-
-                                </View>
-                            </TouchableOpacity>
+                        {/* Middle Name Input */}
+                        <View style={{
+                            borderWidth: 1,
+                            borderColor: middleNameError ? colors.error : colors.border,
+                            borderRadius: 12,
+                            overflow: 'hidden',
+                        }}>
+                            <TextInput
+                                value={secondName}
+                                onChangeText={(sn) => {
+                                    setsecondName(sn);
+                                    if (sn) setMiddleNameError(false);
+                                }}
+                                placeholder="Father/Husband Name"
+                                placeholderTextColor={colors.textLight}
+                                style={{
+                                    paddingHorizontal: 16,
+                                    paddingVertical: 14,
+                                    fontSize: 16,
+                                    fontFamily: "Inter-Regular",
+                                    color: colors.text,
+                                    backgroundColor: colors.white,
+                                }}
+                            />
                         </View>
-                    </Modal>
 
-                    <Modal
-                        animationType="slide"
-                        transparent={true}
-                        visible={surnameModal}
-                        onRequestClose={() => { setSurnameModal(!surnameModal) }}>
-                        <View style={{ backgroundColor: "rgba(0,0,0,0.5)", flex: 1 }}>
-                            <TouchableOpacity activeOpacity={1} style={{ flex: 1, justifyContent: "flex-end", alignItems: "center", backgroundColor: "rgba(0,0,0,0.7)" }}>
-                                <View style={{ alignItems: "flex-end", width: "90%", marginBottom: 10 }}>
-                                    <TouchableOpacity onPress={() => setSurnameModal(false)} >
-                                        <Image source={require("../../../assets/close.png")} style={{ height: 30, width: 30 }} />
-                                    </TouchableOpacity>
-                                </View>
+                        {middleNameError && (
+                            <Text style={{
+                                color: colors.error,
+                                fontSize: 12,
+                                fontFamily: "Inter-Regular",
+                                marginBottom: 2, paddingLeft: 10
+                            }}>
+                                Please enter father/husband name
+                            </Text>
+                        )}
 
-                                <View style={{ borderColor: "gray", borderWidth: 1, height: 350, width: "90%", backgroundColor: "white", paddingVertical: 10, borderRadius: 5 }}>
-                                    <View style={{ width: "90%", alignSelf: "center", marginBottom: 10 }}>
-                                        <TextInput onChangeText={(txt) => setsearchText(txt)} placeholder='Search Surname' placeholderTextColor={"white"} style={{ fontSize: 18, color: "white", borderRadius: 20, borderColor: "white", borderWidth: 1, marginTop: 10, backgroundColor: "#e35b13", fontFamily: "Inter-Bold", paddingLeft: 20 }} />
-                                    </View>
 
-                                    <FlatList
-                                        data={surnameList}
-                                        renderItem={({ item }) => (
-                                            <TouchableOpacity
-                                                style={{ paddingLeft: 20, width: "100%", alignSelf: "center", height: 50, borderBottomWidth: 1, justifyContent: "center", backgroundColor: surname === item.surname ? "#e35b13" : "white", borderBlockColor: "#DBDDE0" }}
-                                                onPress={() => { setsurname(item.surname); setSurnameModal(false); }}>
-                                                <View>
-                                                    <Text style={{ color: surname === item.surname ? "white" : "black", fontSize: 18, paddingLeft: 10, fontFamily: "Inter-Regular" }}>
-                                                        {item.surname}
-                                                    </Text>
-                                                </View>
-                                            </TouchableOpacity>
-                                        )}
-                                    />
-                                </View>
-                            </TouchableOpacity>
+                    </View>
+
+                    {/* City Dropdown */}
+                    <View style={{ marginBottom: 25 }}>
+                        <Text style={{
+                            fontSize: 16,
+                            fontFamily: "Inter-SemiBold",
+                            color: colors.text,
+                            marginBottom: 12,
+                        }}>
+                            Current City
+                        </Text>
+
+                        <TouchableOpacity
+                            style={{
+                                borderWidth: 1,
+                                borderColor: cityerror ? colors.error : colors.border,
+                                borderRadius: 12,
+                                paddingHorizontal: 16,
+                                paddingVertical: 14,
+                                backgroundColor: colors.background,
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: cityerror ? 2 : 10
+                            }}
+                            onPress={() => setCityModal(true)}
+                        >
+                            <Text style={{
+                                fontSize: 16,
+                                fontFamily: "Inter-Regular",
+                                color: city === "Please select..." ? colors.textLight : colors.text,
+                            }}>
+                                {city}
+                            </Text>
+                            <Ionicons
+                                name={cityModal ? 'chevron-up' : 'chevron-down'}
+                                size={22}
+                                color={colors.textLight}
+                            />
+
+                        </TouchableOpacity>
+
+                        {cityerror && (
+                            <Text style={{
+                                color: colors.error,
+                                fontSize: 12,
+                                fontFamily: "Inter-Regular",
+                                marginBottom: 2, paddingLeft: 10
+                            }}>
+                                Please select city
+                            </Text>
+                        )}
+                    </View>
+
+                    {/* Native City Dropdown */}
+                    <View style={{ marginBottom: 30 }}>
+                        <Text style={{
+                            fontSize: 16,
+                            fontFamily: "Inter-SemiBold",
+                            color: colors.text,
+                            marginBottom: 12,
+                        }}>
+                            Native City
+                        </Text>
+
+                        <TouchableOpacity
+                            style={{
+                                borderWidth: 1,
+                                borderColor: nativecityError ? colors.error : colors.border,
+                                borderRadius: 12,
+                                paddingHorizontal: 16,
+                                paddingVertical: 14,
+                                backgroundColor: colors.background,
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: nativecityError ? 2 : 5
+                            }}
+                            onPress={() => setNativeCityModal(true)}
+                        >
+                            <Text style={{
+                                fontSize: 16,
+                                fontFamily: "Inter-Regular",
+                                color: Nativecity === "Please select..." ? colors.textLight : colors.text,
+                            }}>
+                                {Nativecity}
+                            </Text>
+                            <Ionicons
+                                name={nativeCityModal ? 'chevron-up' : 'chevron-down'}
+                                size={22}
+                                color={colors.textLight}
+                            />
+                        </TouchableOpacity>
+
+                        {nativecityError && (
+                            <Text style={{
+                                color: colors.error,
+                                fontSize: 12,
+                                fontFamily: "Inter-Regular",
+                                marginBottom: 2, paddingLeft: 10
+                            }}>
+                                Please select native city
+                            </Text>
+                        )}
+                    </View>
+
+                    {/* Submit Button */}
+                    <TouchableOpacity
+                        style={{
+                            backgroundColor: colors.primary,
+                            borderRadius: 12,
+                            paddingVertical: 8,
+                            alignItems: 'center',
+                            shadowColor: colors.primary,
+                            shadowOffset: { width: 0, height: 4 },
+                            shadowOpacity: 0.3,
+                            shadowRadius: 8,
+                            elevation: 5,
+                        }}
+                        onPress={validator}
+                        activeOpacity={0.9}
+                    >
+                        <Text style={{
+                            color: colors.white,
+                            fontSize: 18,
+                            fontFamily: "Inter-Bold",
+                        }}>
+                            Save and Continue
+                        </Text>
+
+
+                    </TouchableOpacity>
+                </View>
+            </ScrollView>
+
+
+            {/* City Modal */}
+            <Modal
+                visible={cityModal}
+                transparent
+                animationType="slide"
+                onRequestClose={() => setCityModal(false)}
+            >
+                <TouchableOpacity
+                    activeOpacity={1}
+                    onPress={() => {
+                        setCityModal(false);
+                        setCitySearch('');
+                    }}
+                    style={{ flex: 1, backgroundColor: colors.modalBackground }}
+                >
+                    <TouchableOpacity
+                        activeOpacity={1}
+                        style={{
+                            backgroundColor: colors.white,
+                            maxHeight: '70%',
+                            marginTop: 'auto',
+                            borderTopLeftRadius: 22,
+                            borderTopRightRadius: 22,
+                            paddingBottom: 20,
+                            position: 'relative', // 🔑 for cross icon
+                        }}
+                    >
+                        {/* ❌ Cross Icon */}
+                        <TouchableOpacity
+                            onPress={() => {
+                                setCityModal(false);
+                                setCitySearch('');
+                            }}
+                            style={{
+                                position: 'absolute',
+                                top: 10,
+                                right: 10,
+                                zIndex: 20,
+                                backgroundColor: colors.background,
+                                borderRadius: 20,
+                                padding: 6,
+                            }}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        >
+                            <Ionicons name="close" size={22} color={colors.text} />
+                        </TouchableOpacity>
+
+                        {/* Header */}
+                        <View
+                            style={{
+                                paddingVertical: 14,
+                                paddingHorizontal: 20,
+                                borderBottomWidth: 1,
+                                borderBottomColor: colors.border,
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    fontSize: 18,
+                                    fontFamily: 'Inter-SemiBold',
+                                    color: colors.text,
+                                }}
+                            >
+                                Select City
+                            </Text>
                         </View>
-                    </Modal>
 
-                </ScrollView>
-            </View>
-        </KeyboardAvoidingView >
+                        {/* Search */}
+                        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+                            <View
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    borderWidth: 1,
+                                    borderColor: colors.border,
+                                    borderRadius: 14,
+                                    backgroundColor: colors.background,
+                                    paddingHorizontal: 12,
+                                    height: 48,
+                                }}
+                            >
+                                <Ionicons
+                                    name="search-outline"
+                                    size={20}
+                                    color={colors.textLight}
+                                    style={{ marginRight: 8 }}
+                                />
+
+                                <TextInput
+                                    placeholder="Search city..."
+                                    placeholderTextColor={colors.textLight}
+                                    value={citySearch}
+                                    onChangeText={setCitySearch}
+                                    style={{
+                                        flex: 1,
+                                        fontSize: 15,
+                                        fontFamily: 'Inter-Regular',
+                                        color: colors.text,
+                                        paddingVertical: 0,
+                                    }}
+                                />
+
+                                {citySearch.length > 0 && (
+                                    <TouchableOpacity
+                                        onPress={() => setCitySearch('')}
+                                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                    >
+                                        <Ionicons
+                                            name="close-circle"
+                                            size={20}
+                                            color={colors.textLight}
+                                        />
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+                        </View>
+
+                        {/* List */}
+                        <FlatList
+                            keyboardShouldPersistTaps="handled"
+                            data={getFilteredCities()}
+                            renderItem={({ item }) => renderCityItem({ item })}
+                            keyExtractor={(item, index) => `city-${index}`}
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={{ paddingBottom: 20 }}
+                        />
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            </Modal>
+
+
+
+
+            {/* Native City Modal */}
+            <Modal
+                visible={nativeCityModal}
+                transparent
+                animationType="slide"
+                onRequestClose={() => setNativeCityModal(false)}
+            >
+                <TouchableOpacity
+                    activeOpacity={1}
+                    onPress={() => {
+                        setNativeCityModal(false);
+                        setNativeCitySearch('');
+                    }}
+                    style={{ flex: 1, backgroundColor: colors.modalBackground }}
+                >
+                    <TouchableOpacity
+                        activeOpacity={1}
+                        style={{
+                            backgroundColor: colors.white,
+                            maxHeight: '70%',
+                            marginTop: 'auto',
+                            borderTopLeftRadius: 22,
+                            borderTopRightRadius: 22,
+                            paddingBottom: 20,
+                            position: 'relative', // 🔑 for cross
+                        }}
+                    >
+                        {/* ❌ Cross Icon */}
+                        <TouchableOpacity
+                            onPress={() => {
+                                setNativeCityModal(false);
+                                setNativeCitySearch('');
+                            }}
+                            style={{
+                                position: 'absolute',
+                                top: 10,
+                                right: 10,
+                                zIndex: 20,
+                                backgroundColor: colors.background,
+                                borderRadius: 20,
+                                padding: 6,
+                            }}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        >
+                            <Ionicons name="close" size={22} color={colors.text} />
+                        </TouchableOpacity>
+
+                        {/* Header */}
+                        <View
+                            style={{
+                                paddingVertical: 14,
+                                paddingHorizontal: 20,
+                                borderBottomWidth: 1,
+                                borderBottomColor: colors.border,
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    fontSize: 18,
+                                    fontFamily: 'Inter-SemiBold',
+                                    color: colors.text,
+                                }}
+                            >
+                                Select Native City
+                            </Text>
+                        </View>
+
+                        {/* Search */}
+                        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+                            <View
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    borderWidth: 1,
+                                    borderColor: colors.border,
+                                    borderRadius: 14,
+                                    backgroundColor: colors.background,
+                                    paddingHorizontal: 12,
+                                    height: 48,
+                                }}
+                            >
+                                <Ionicons
+                                    name="search-outline"
+                                    size={20}
+                                    color={colors.textLight}
+                                    style={{ marginRight: 8 }}
+                                />
+
+                                <TextInput
+                                    placeholder="Search native city..."
+                                    placeholderTextColor={colors.textLight}
+                                    value={nativeCitySearch}
+                                    onChangeText={setNativeCitySearch}
+                                    style={{
+                                        flex: 1,
+                                        fontSize: 15,
+                                        fontFamily: 'Inter-Regular',
+                                        color: colors.text,
+                                        paddingVertical: 0,
+                                    }}
+                                />
+
+                                {nativeCitySearch.length > 0 && (
+                                    <TouchableOpacity
+                                        onPress={() => setNativeCitySearch('')}
+                                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                    >
+                                        <Ionicons
+                                            name="close-circle"
+                                            size={20}
+                                            color={colors.textLight}
+                                        />
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+                        </View>
+
+                        {/* List */}
+                        <FlatList
+                            keyboardShouldPersistTaps="handled"
+                            data={getFilteredNativeCities()}
+                            renderItem={({ item }) =>
+                                renderCityItem({ item, isNative: true })
+                            }
+                            keyExtractor={(item, index) => `native-${index}`}
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={{ paddingBottom: 20 }}
+                        />
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            </Modal>
+
+
+
+            {/* Surname Modal */}
+
+            <Modal
+                visible={surnameModal}
+                transparent
+                animationType="slide"
+                onRequestClose={() => setSurnameModal(false)}
+            >
+                <TouchableOpacity
+                    activeOpacity={1}
+                    onPress={() => {
+                        setSurnameModal(false);
+                        setSurnameSearch('');
+                    }}
+                    style={{
+                        flex: 1,
+                        backgroundColor: colors.modalBackground,
+                    }}
+                >
+
+
+
+
+                    <TouchableOpacity
+                        activeOpacity={1}
+                        style={{
+                            backgroundColor: colors.white,
+                            maxHeight: '70%',
+                            marginTop: 'auto',
+                            borderTopLeftRadius: 22,
+                            borderTopRightRadius: 22,
+                            paddingBottom: 20,
+                            position: 'relative', // 👈 REQUIRED
+                        }}
+                    >
+                        {/* ❌ CROSS ICON (TOP RIGHT) */}
+                        <TouchableOpacity
+                            onPress={() => {
+                                setSurnameModal(false);
+                                setSurnameSearch('');
+                            }}
+                            style={{
+                                position: 'absolute',
+                                top: 10,
+                                right: 10,
+                                zIndex: 20,
+                                backgroundColor: colors.background,
+                                borderRadius: 20,
+                                padding: 6,
+                            }}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        >
+                            <Ionicons name="close" size={22} color={colors.text} />
+                        </TouchableOpacity>
+
+                        {/* Header */}
+                        <View
+                            style={{
+                                paddingVertical: 14,
+                                paddingHorizontal: 20,
+                                borderBottomWidth: 1,
+                                borderBottomColor: colors.border,
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    fontSize: 18,
+                                    fontFamily: 'Inter-SemiBold',
+                                    color: colors.text,
+                                }}
+                            >
+                                Select Surname
+                            </Text>
+                        </View>
+
+                        {/* Search */}
+                        {/* Search */}
+                        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+                            <View
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    borderWidth: 1,
+                                    borderColor: colors.border,
+                                    borderRadius: 14,
+                                    backgroundColor: colors.background,
+                                    paddingHorizontal: 12,
+                                    height: 48,
+                                }}
+                            >
+                                {/* Search Icon */}
+                                <Ionicons
+                                    name="search-outline"
+                                    size={20}
+                                    color={colors.textLight}
+                                    style={{ marginRight: 8 }}
+                                />
+
+                                {/* Input */}
+                                <TextInput
+                                    placeholder="Search surname..."
+                                    placeholderTextColor={colors.textLight}
+                                    value={surnameSearch}
+                                    onChangeText={setSurnameSearch}
+                                    style={{
+                                        flex: 1,
+                                        fontSize: 15,
+                                        fontFamily: 'Inter-Regular',
+                                        color: colors.text,
+                                        paddingVertical: 0, // IMPORTANT
+                                    }}
+                                />
+
+                                {/* Clear Icon */}
+                                {surnameSearch.length > 0 && (
+                                    <TouchableOpacity
+                                        onPress={() => setSurnameSearch('')}
+                                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                    >
+                                        <Ionicons
+                                            name="close-circle"
+                                            size={20}
+                                            color={colors.textLight}
+                                        />
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+                        </View>
+
+
+                        {/* List */}
+                        <FlatList
+                            keyboardShouldPersistTaps="handled"
+                            data={getFilteredSurnames()}
+                            renderItem={renderSurnameItem}
+                            keyExtractor={(item, index) => `surname-${index}`}
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={{
+                                paddingBottom: 20,
+                            }}
+                        />
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            </Modal>
+
+
+        </View>
+
     )
 }
-
-const style = StyleSheet.create({
-    "outer": {
-        width: "90%",
-        height: 50,
-        backgroundColor: "white",
-        alignSelf: "center",
-        borderRadius: 5,
-        justifyContent: "center",
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        paddingHorizontal: 20,
-        marginTop: 5,
-    },
-    "optionvalue": {
-        marginTop: 5,
-        height: 350,
-        backgroundColor: "white",
-        borderRadius: 5,
-        width: "100%",
-        paddingVertical: 20
-    },
-    "listVal": {
-        width: "90%",
-        alignSelf: "center",
-        marginTop: 5,
-        height: 50,
-        borderBottomWidth: 1,
-        justifyContent: "center",
-    },
-});
 
 export default Registration

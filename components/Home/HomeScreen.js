@@ -8,59 +8,33 @@ import Header from '../Common/Header';
 
 const HomeScreen = () => {
     const searchlogo = require("../../assets/search.png");
-    const newslogo = require("../../assets/news.png");
-    const gallerylogo = require("../../assets/gallery.png");
+    const newslogo = require("../../assets/newslogo.png");
+    const gallerylogo = require("../../assets/album.png");
+    const emergencylogo = require("../../assets/telephone.png");
+    const ourteamlogo = require("../../assets/team.png");
+    const aboutuslogo = require("../../assets/aboutus.png");
+    const matrimoniallogo = require("../../assets/matrimoni.png");
+    const joblogo = require("../../assets/office.png");
+    const memberlistlogo = require("../../assets/member.png");
+    const advancesearchlogo = require("../../assets/jobs.png");
 
-    const emergencylogo = require("../../assets/emergency.png");
-    const ourteamlogo = require("../../assets/our_team.png");
-    const aboutuslogo = require("../../assets/about_us.png");
-
-
-    const matrimoniallogo = require("../../assets/matrimonial.png");
-    const joblogo = require("../../assets/job.png");
-    const memberlistlogo = require("../../assets/member_list.png");
-
-    const advancesearchlogo = require("../../assets/advance_search.png");
 
 
     const navigation = useNavigation();
 
-    const moveToMemberList = () => {
-        navigation.navigate("Navigation_MemberList");
-    }
+    const menuData = [
+        { title: 'NEWS', img: newslogo, onPress: () => navigation.navigate("Navigation_News") },
+        { title: 'GALLERY', img: gallerylogo, onPress: () => navigation.navigate("NavigationGallery") },
+        { title: 'HELPLINE', img: emergencylogo, onPress: () => navigation.navigate("Navigation_Emergency") },
 
-    const moveToEmergencyNavigation = () => {
-        navigation.navigate("Navigation_Emergency");
-    }
+        { title: 'OUR TEAM', img: ourteamlogo, onPress: () => navigation.navigate("NavigationOurTeam") },
+        { title: 'ABOUT US', img: aboutuslogo, onPress: () => navigation.navigate("NavigationAboutUs") },
+        { title: 'MATRIMONIAL', img: matrimoniallogo, onPress: () => navigation.navigate("Navigation_Matrimonial") },
 
-    const moveToNews = () => {
-        navigation.navigate("Navigation_News");
-
-    }
-
-    const moveToAboutUs = () => {
-        navigation.navigate("NavigationAboutUs");
-    }
-
-    const moveToGallery = () => {
-        navigation.navigate("NavigationGallery");
-    }
-
-    const moveToAdvanceSearch = () => {
-        navigation.navigate("NavigationAdvanceSearch");
-    }
-
-    const moveToOurTeam = () => {
-        navigation.navigate("NavigationOurTeam");
-    }
-
-    const moveToJob = () => {
-        navigation.navigate("Navigation_Job");
-    }
-
-    const moveToMatrimonial = () => {
-        navigation.navigate('Navigation_Matrimonial');
-    }
+        { title: 'JOB', img: joblogo, onPress: () => navigation.navigate("Navigation_Job") },
+        { title: 'MEMBER LIST', img: memberlistlogo, onPress: () => navigation.navigate("Navigation_MemberList") },
+        { title: 'ADVANCE SEARCH', img: advancesearchlogo, onPress: () => navigation.navigate("NavigationAdvanceSearch") },
+    ]
 
 
     return (
@@ -70,89 +44,42 @@ const HomeScreen = () => {
 
             <View>
 
-                <ScrollView>
-                    <View style={{ gap: 15, marginTop: 10 }}>
-                        <View style={{ flexDirection: "row", width: "100%", alignSelf: "center" }}>
+                <ScrollView keyboardShouldPersistTaps='handled'>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 15 }}>
+                        {menuData.map((item, index) => (
+                            <View
+                                key={index}
+                                style={{
+                                    width: '33%',
+                                    paddingVertical: 18,
 
-
-                            <View style={{ width: "33%", alignItems: "center", justifyContent: "center" }}>
-                                <TouchableOpacity onPress={moveToNews} style={{ alignItems: "center", gap: 5 }}>
-                                    <Image source={newslogo} style={{ height: 45, width: 45 }} />
-                                    <Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>NEWS</Text>
+                                    // 👇 divider logic
+                                    borderRightWidth: (index + 1) % 3 === 0 ? 0 : 0.5,
+                                    borderBottomWidth: index < 6 ? 0.5 : 0,
+                                    borderColor: '#E0E0E0',
+                                }}
+                            >
+                                <TouchableOpacity
+                                    onPress={item.onPress}
+                                    style={{ alignItems: 'center', gap: 6 }}
+                                >
+                                    <Image
+                                        source={item.img}
+                                        style={{ width: 46, height: 46, resizeMode: 'contain' }}
+                                    />
+                                    <Text style={{
+                                        color: 'gray',
+                                        fontSize: 14,
+                                        fontFamily: 'Inter-Medium',
+                                        textAlign: 'center',
+                                    }}>
+                                        {item.title}
+                                    </Text>
                                 </TouchableOpacity>
                             </View>
-
-
-                            <View style={{ width: "33%", alignItems: "center", justifyContent: "center" }}>
-                                <TouchableOpacity onPress={moveToGallery} style={{ alignItems: "center", gap: 5 }}><Image source={gallerylogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>GALLERY</Text></TouchableOpacity>
-                            </View>
-
-                            <View style={{ width: "33%", alignItems: "center", justifyContent: "center" }}>
-                                <TouchableOpacity onPress={moveToEmergencyNavigation} style={{ alignItems: "center", gap: 5 }}>
-                                    <Image source={emergencylogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>HELPLINE</Text>
-                                </TouchableOpacity>
-                            </View>
-
-
-
-                        </View>
-
-                        <View style={{ flexDirection: "row", width: "100%", alignSelf: "center" }}>
-
-                            <View style={{ width: "33%", alignItems: "center", justifyContent: "center" }}>
-                                <TouchableOpacity onPress={moveToOurTeam} style={{ alignItems: "center", gap: 5 }}>
-                                    <Image source={ourteamlogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>OUR TEAM</Text>
-                                </TouchableOpacity>
-                            </View>
-
-
-                            <View style={{ width: "33%", alignItems: "center", justifyContent: "center" }}>
-                                <TouchableOpacity onPress={moveToAboutUs} style={{ alignItems: "center", gap: 5 }}>
-
-                                    <Image source={aboutuslogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>ABOUT US</Text>
-                                </TouchableOpacity>
-                            </View>
-
-
-                            <View style={{ width: "33%", alignItems: "center", justifyContent: "center" }}>
-                                <TouchableOpacity onPress={moveToMatrimonial} style={{ alignItems: "center", gap: 5 }}>
-                                    <Image source={matrimoniallogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>MATRIMONIAL</Text>
-
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-
-                        <View style={{ flexDirection: "row", width: "100%", alignSelf: "center" }}>
-
-                            <View style={{ width: "33%", alignItems: "center", justifyContent: "center" }}>
-                                <TouchableOpacity onPress={moveToJob} style={{ alignItems: "center", gap: 5 }}>
-
-                                    <Image source={joblogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>JOB</Text>
-                                </TouchableOpacity>
-                            </View>
-
-
-                            <View style={{ width: "33%", alignItems: "center", justifyContent: "center" }}>
-                                <TouchableOpacity onPress={moveToMemberList} style={{ alignItems: "center", gap: 5 }}>
-
-                                    <Image source={memberlistlogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>MEMBER LIST</Text>
-                                </TouchableOpacity>
-                            </View>
-
-                            <View style={{ width: "33%", alignItems: "center", justifyContent: "center" }}>
-                                <TouchableOpacity onPress={moveToAdvanceSearch} style={{ alignItems: "center", gap: 5 }}>
-
-                                    <Image source={advancesearchlogo} style={{ height: 45, width: 45 }} />
-
-                                    <View style={{ alignItems: "center" }}>
-                                        <Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>ADVANCE</Text>
-                                        <Text style={{ color: "gray", fontFamily: 'Inter-Medium', fontSize: 14 }}>SEARCH</Text>
-                                    </View>
-
-                                </TouchableOpacity>
-                            </View>
-                        </View>
+                        ))}
                     </View>
+
                 </ScrollView>
 
             </View>

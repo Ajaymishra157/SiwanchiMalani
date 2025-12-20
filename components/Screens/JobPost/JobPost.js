@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, ScrollView, StyleSheet, Modal, Image } from 'react-native'
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Modal, Image, KeyboardAvoidingView, Platform } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import Header from '../../Common/Header'
 import CheckBox from '@react-native-community/checkbox';
@@ -32,9 +32,6 @@ const JobPost = () => {
   const loadinggif = require("../../../assets/giphy.gif")
   const successgif = require("../../../assets/giphy2.gif");
   const [inValidFormData, setInvalidFormData] = useState(false);
-  const handleToggle = () => {
-    setNightShift(!nightShift);
-  };
 
   const [companyError, setCompanyError] = useState(false);
   const [designationError, setDesignationError] = useState(false);
@@ -50,6 +47,10 @@ const JobPost = () => {
   const [salary2error, setsalary2error] = useState(false);
   const [cityerror, setcityerror] = useState(false);
   const [invalidsalaryrange, setinvalidsalaryrange] = useState(false);
+
+  const handleToggle = () => {
+    setNightShift(!nightShift);
+  };
 
   const validator = () => {
     if (!(companyName && designation && description && education && experience && skills && contact && locationType && jobType && salary1 && salary2 && genderType && city && contact.length == 10)) {
@@ -204,7 +205,6 @@ const JobPost = () => {
           job_post_end_salary: salary2,
           job_post_city: city,
           job_post_person_gender: genderType
-
         }),
       });
       const result = await response.json();
@@ -226,15 +226,10 @@ const JobPost = () => {
         setSalary2(null);
         setcity(null);
         setgenderType(null);
-
         successFunction()
       }
-      else {
-      }
-    }
-    else {
+    } else {
       setInvalidFormData(true)
-
     }
   }
 
@@ -243,21 +238,16 @@ const JobPost = () => {
       const storedUserId = await AsyncStorage.getItem('userId');
       setuserId(storedUserId);
     };
-
     fetchData()
-
   }, [])
 
   const successFunction = () => {
     setModalSuccess(true);
-    const timeout = setTimeout(async () => {
+    setTimeout(() => {
       setModalSuccess(false);
       navigation.navigate("HomeScreen");
-
     }, 2500);
-    return () => clearTimeout(timeout);
   }
-
 
   useFocusEffect(
     React.useCallback(() => {
@@ -278,342 +268,712 @@ const JobPost = () => {
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: '#F5F5F5' }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <Header />
-      {/* <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "center", marginTop: 10, backgroundColor: "white", paddingVertical: 10, borderRadius: 10, marginHorizontal: 5 }}>
-        <View>
-          <View style={{ backgroundColor: "#4D3951", borderRadius: 15, padding: 5, height: 30, width: 30, alignItems: "center", justifyContent: "center" }}><Text style={{ color: "white", fontSize: 15 }}>1</Text></View>
-        </View>
-        <View style={{ flex: 0.2, height: 1, backgroundColor: '#4D3951' }} />
 
-        <View>
-          <View style={{ backgroundColor: "#9E9E9E", borderRadius: 15, padding: 5, height: 30, width: 30, alignItems: "center", justifyContent: "center" }}><Text style={{ color: "white", fontSize: 15 }}>2</Text></View>
-        </View>
+      <ScrollView
+        style={{ flex: 1 }}
+        keyboardShouldPersistTaps='handled'
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Main Container */}
+        <View style={{
+          marginTop: 10,
+          backgroundColor: "#fff",
+          marginHorizontal: 8,
+          borderRadius: 12,
+          padding: 16,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 0.1,
+          shadowRadius: 3,
+          elevation: 2,
+        }}>
 
-        <View style={{ flex: 0.2, height: 1, backgroundColor: '#4D3951'}} />
-
-        <View>
-          <View style={{ backgroundColor: "#9E9E9E", borderRadius: 15, padding: 5, height: 30, width: 30, alignItems: "center", justifyContent: "center" }}><Text style={{ color: "white", fontSize: 15 }}>3</Text></View>
-        </View>
-      </View> */}
-
-
-      <ScrollView keyboardShouldPersistTaps='handled'>
-        <View style={{ marginTop: 10, backgroundColor: "white", paddingHorizontal: 10, gap: 15, marginHorizontal: 5, borderRadius: 10, paddingVertical: 15 }}>
-          <View>
-            <View><Text style={{ fontSize: 18, color: "#4D3951", fontFamily: 'Inter-Bold' }}>Job details</Text></View>
-            <View><Text style={{ fontSize: 13, color: "red", fontFamily: 'Inter-Medium' }}>*Marked fields are mandatory</Text></View>
+          {/* Header */}
+          <View style={{ marginBottom: 20 }}>
+            <Text style={{
+              fontSize: 20,
+              color: "#4D3951",
+              fontFamily: 'Inter-Bold',
+              marginBottom: 4
+            }}>Job Details</Text>
+            <Text style={{
+              fontSize: 12,
+              color: "red",
+              fontFamily: 'Inter-Medium'
+            }}>* Marked Fields are Mandatory</Text>
           </View>
 
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, color: "#4D3951", fontFamily: 'Inter-Bold' }}>Company you're hiring for </Text>
-              <Text style={{ fontSize: 16, color: "red", fontFamily: 'Inter-Bold' }}>*</Text>
-            </View>
-
-            <View>
-              <TextInput value={companyName} onChangeText={(cn) => setCompanyName(cn)} placeholder='Company Name' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, fontFamily: 'Inter-Regular' }} />
-              {companyError ? <Text style={{ fontFamily: "Inter-Regular", color: "red", fontSize: 10 }}>Please enter company name</Text> : <></>}
-            </View>
+          {/* Company Name */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{
+              fontSize: 14,
+              color: "#4D3951",
+              fontFamily: 'Inter-SemiBold',
+              marginBottom: 6
+            }}>Company you're hiring for <Text style={{ color: "red" }}>*</Text></Text>
+            <TextInput
+              value={companyName}
+              onChangeText={setCompanyName}
+              placeholder='Company name'
+              placeholderTextColor="#999"
+              style={{
+                color: "#333",
+                borderWidth: 1,
+                borderColor: companyError ? 'red' : "#DDD",
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                fontSize: 14,
+                fontFamily: 'Inter-Regular',
+                backgroundColor: '#fff'
+              }}
+            />
+            {companyError && <Text style={{ fontFamily: "Inter-Regular", color: "red", fontSize: 11, marginTop: 4 }}>Enter company name</Text>}
           </View>
 
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, color: "#4D3951", fontFamily: 'Inter-Bold' }}>Job title / Designation </Text>
-              <Text style={{ fontSize: 16, color: "red", fontFamily: 'Inter-Bold' }}>*</Text>
-            </View>
-            <View>
-              <TextInput value={designation} onChangeText={(jt) => setDesignation(jt)} placeholder='Eg. Accountant' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, fontFamily: "Inter-Regular", fontFamily: "Inter-Bold" }} />
-              {designationError ? <Text style={{ fontFamily: "Inter-Regular", color: "red", fontSize: 10 }}>Please enter job title or designation</Text> : <></>}
-            </View>
+          {/* Designation */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{
+              fontSize: 14,
+              color: "#4D3951",
+              fontFamily: 'Inter-SemiBold',
+              marginBottom: 6
+            }}>Job Title/ Designation <Text style={{ color: "red" }}>*</Text></Text>
+            <TextInput
+              value={designation}
+              onChangeText={setDesignation}
+              placeholder='e.g., Accountant'
+              placeholderTextColor="#999"
+              style={{
+                color: "#333",
+                borderWidth: 1,
+                borderColor: designationError ? 'red' : "#DDD",
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                fontSize: 14,
+                fontFamily: 'Inter-Regular',
+                backgroundColor: '#fff'
+              }}
+            />
+            {designationError && <Text style={{ fontFamily: "Inter-Regular", color: "red", fontSize: 11, marginTop: 4 }}>Enter job title</Text>}
           </View>
 
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, color: "#4D3951", fontFamily: "Inter-Bold" }}>Type of Job </Text>
-              <Text style={{ fontSize: 16, color: "red", fontFamily: "Inter-Bold" }}>*</Text>
-            </View>
-
-            <View style={{ flexDirection: "row", justifyContent: "flex-start", paddingBottom: 5, gap: 10 }}>
-              <TouchableOpacity onPress={() => setJobType("Full Time")} style={{ borderRadius: 15, borderWidth: 1, borderColor: jobType == "Full Time" ? "#3463AC" : "#BDBDBD", paddingHorizontal: 10, paddingVertical: 5, backgroundColor: jobType == "Full Time" ? "#EBF3FE" : "white", fontFamily: "Inter-Regular" }}>
-                <Text style={{ color: jobType == "Full Time" ? "#3463AC" : "#4D3951", fontSize: 15, fontFamily: "Inter-Regular" }}>Full Time</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity onPress={() => setJobType("Part Time")} style={{ borderRadius: 15, borderWidth: 1, borderColor: jobType == "Part Time" ? "#3463AC" : "#BDBDBD", paddingHorizontal: 10, paddingVertical: 5, backgroundColor: jobType == "Part Time" ? "#EBF3FE" : "white", fontFamily: "Inter-Regular" }}>
-                <Text style={{ color: jobType == "Part Time" ? "#3463AC" : "#4D3951", fontSize: 15, fontFamily: "Inter-Regular" }}>Part Time</Text>
-              </TouchableOpacity>
-
-
-              <TouchableOpacity onPress={() => setJobType("Both")} style={{ borderRadius: 15, borderWidth: 1, borderColor: jobType == "Both" ? "#3463AC" : "#BDBDBD", paddingHorizontal: 10, paddingVertical: 5, backgroundColor: jobType == "Both" ? "#EBF3FE" : "white", fontFamily: "Inter-Regular" }}>
-                <Text style={{ color: jobType == "Both" ? "#3463AC" : "#4D3951", fontSize: 15, fontFamily: "Inter-Regular" }}>Both</Text>
-              </TouchableOpacity>
-            </View>
-            {
-              jobtypeerror ? <Text style={{ fontFamily: "Inter-Regular", fontSize: 10, color: "red" }}>Please select any job type</Text> : <></>
-            }
-
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <TouchableWithoutFeedback onPress={handleToggle}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-
-                  <CheckBox
-                    disabled={false}
-                    value={nightShift}
-                    onValueChange={(newValue) => setNightShift(newValue)}
-                    tintColors={{ true: '#1F8268', false: '#4D3951' }}
-                  />
-
-                  <Text style={{ color: '#4D3951', fontSize: 15, fontFamily: "Inter-Regular" }}>This is a night shift job</Text>
-                </View>
-              </TouchableWithoutFeedback>
-            </View>
-          </View>
-
-          <View style={{ gap: 15 }}>
-            <View>
-              <View><Text style={{ fontSize: 18, color: "#4D3951", fontFamily: "Inter-Bold" }}>Location</Text></View>
-              <View><Text style={{ fontSize: 13, color: "#4D3951", fontFamily: "Inter-Regular" }}>Let candidates know where they will be working from.</Text></View>
-            </View>
-
-            <View>
-              <View style={{ flexDirection: "row" }}>
-                <Text style={{ fontSize: 16, color: "#4D3951", fontFamily: "Inter-Regular" }}>Work location type </Text>
-                <Text style={{ fontSize: 16, color: "red", fontFamily: "Inter-Regular" }}>*</Text>
-              </View>
-
-
-              <View style={{ flexDirection: "row", justifyContent: "flex-start", paddingBottom: 5, gap: 10, flexWrap: "wrap" }}>
-                <TouchableOpacity onPress={() => setlocationType("Work From Office")} style={{ borderRadius: 15, borderWidth: 1, borderColor: locationType == "Work From Office" ? "#3463AC" : "#BDBDBD", paddingHorizontal: 10, paddingVertical: 5, backgroundColor: locationType == "Work From Office" ? "#EBF3FE" : "white" }}>
-                  <Text style={{ color: locationType == "Work From Office" ? "#3463AC" : "#4D3951", fontSize: 15, fontFamily: "Inter-Regular" }}>Work From Office</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity onPress={() => setlocationType("Work From Home")} style={{ borderRadius: 15, borderWidth: 1, borderColor: locationType == "Work From Home" ? "#3463AC" : "#BDBDBD", paddingHorizontal: 10, paddingVertical: 5, backgroundColor: locationType == "Work From Home" ? "#EBF3FE" : "white" }}>
-                  <Text style={{ color: locationType == "Work From Home" ? "#3463AC" : "#4D3951", fontSize: 15, fontFamily: "Inter-Regular" }}>Work From Home</Text>
-                </TouchableOpacity>
-
-
-                <TouchableOpacity onPress={() => setlocationType("Field Job")} style={{ borderRadius: 15, borderWidth: 1, borderColor: locationType == "Field Job" ? "#3463AC" : "#BDBDBD", paddingHorizontal: 10, paddingVertical: 5, backgroundColor: locationType == "Field Job" ? "#EBF3FE" : "white" }}>
-                  <Text style={{ color: locationType == "Field Job" ? "#3463AC" : "#4D3951", fontSize: 15, fontFamily: "Inter-Regular" }}>Field Job</Text>
-                </TouchableOpacity>
-
-              </View>
-              {
-                loactionerror ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please select location type</Text> : <></>
-              }
-            </View>
-
-            <View>
-              <View style={{ flexDirection: "row" }}>
-                <Text style={{ fontSize: 16, color: "#4D3951", fontFamily: "Inter-Bold" }}>Preferred Gender</Text>
-                <Text style={{ fontSize: 16, color: "red", fontFamily: "Inter-Bold" }}>*</Text>
-              </View>
-
-
-              <View style={{ flexDirection: "row", justifyContent: "flex-start", paddingBottom: 5, gap: 10, flexWrap: "wrap" }}>
-                <TouchableOpacity onPress={() => setgenderType("Male")} style={{ borderRadius: 15, borderWidth: 1, borderColor: genderType == "Male" ? "#3463AC" : "#BDBDBD", paddingHorizontal: 10, paddingVertical: 5, backgroundColor: genderType == "Male" ? "#EBF3FE" : "white" }}>
-                  <Text style={{ color: genderType == "Male" ? "#3463AC" : "#4D3951", fontSize: 15, fontFamily: "Inter-Regular" }}>Male</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity onPress={() => setgenderType("Female")} style={{ borderRadius: 15, borderWidth: 1, borderColor: genderType == "Female" ? "#3463AC" : "#BDBDBD", paddingHorizontal: 10, paddingVertical: 5, backgroundColor: genderType == "Female" ? "#EBF3FE" : "white" }}>
-                  <Text style={{ color: genderType == "Female" ? "#3463AC" : "#4D3951", fontSize: 15, fontFamily: "Inter-Regular" }}>Female</Text>
-                </TouchableOpacity>
-
-
-                <TouchableOpacity onPress={() => setgenderType("Any")} style={{ borderRadius: 15, borderWidth: 1, borderColor: genderType == "Any" ? "#3463AC" : "#BDBDBD", paddingHorizontal: 10, paddingVertical: 5, backgroundColor: genderType == "Any" ? "#EBF3FE" : "white" }}>
-                  <Text style={{ color: genderType == "Any" ? "#3463AC" : "#4D3951", fontSize: 15, fontFamily: "Inter-Regular" }}>Any</Text>
-                </TouchableOpacity>
-
-              </View>
-              {
-                gendererror ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please select gender</Text> : <></>
-              }
-            </View>
-          </View>
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, color: "#4D3951", fontFamily: "Inter-Bold" }}>Skills</Text>
-              <Text style={{ fontSize: 16, color: "red", fontFamily: "Inter-Bold" }}>*</Text>
-            </View>
-            <View>
-              <TextInput value={skills} onChangeText={(skill) => setSkills(skill)} placeholder='Eg. Computer Knowledge ...' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5 }} />
-              {
-                skillerror ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please enter the skills required</Text> : <></>
-              }
-            </View>
-          </View>
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, color: "#4D3951", fontFamily: "Inter-Bold" }}>Education</Text>
-              <Text style={{ fontSize: 16, color: "red", fontFamily: "Inter-Bold" }}>*</Text>
-            </View>
-            <View>
-              <TextInput value={education} onChangeText={(edu) => setEducation(edu)} placeholder='Eg. Diploma / Graduate' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, fontFamily: "Inter-Regular" }} />
-              {
-                educationError ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please enter minimum education required</Text> : <></>
-              }
-            </View>
-          </View>
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, color: "#4D3951", fontFamily: "Inter-Bold" }}>Experience</Text>
-              <Text style={{ fontSize: 16, color: "red", fontFamily: "Inter-Bold" }}>*</Text>
-            </View>
-            <View>
-              <TextInput value={experience} onChangeText={(exp) => setExperience(exp)} placeholder='Eg. 6 months - 1 Year ...' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, fontFamily: "Inter-Regular" }} />
-              {
-                experienceerror ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please Enter minimum-maximum experience required</Text> : <></>
-              }
-            </View>
-          </View>
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, color: "#4D3951", fontFamily: "Inter-Bold" }}>Address</Text>
-            </View>
-            <View>
-              <TextInput value={address} onChangeText={(add) => setAddress(add)} placeholder='Company Address' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, fontFamily: "Inter-Regular" }} />
-            </View>
-          </View>
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, fontFamily: "Inter-Bold", color: "#4D3951" }}>Contact</Text>
-              <Text style={{ fontSize: 16, fontFamily: "Inter-Bold", color: "red" }}>*</Text>
-            </View>
-            <View>
-              <TextInput keyboardType='numeric' maxLength={10} value={contact} onChangeText={(mob) => setContact(mob)} placeholder='Phone / Mobile' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, fontFamily: "Inter-Regular" }} />
-              {
-                contacterror ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please enter valid mobile number</Text> : <></>
-              }
-            </View>
-          </View>
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, fontFamily: "Inter-Bold", color: "#4D3951" }}>Email</Text>
-            </View>
-            <View>
-              <TextInput value={email} onChangeText={(mail) => setEmail(mail)} placeholder='abc@mail.com' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, fontFamily: "Inter-Regular" }} />
-            </View>
-          </View>
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, fontFamily: "Inter-Bold", color: "#4D3951" }}>City</Text>
-              <Text style={{ fontSize: 16, fontFamily: "Inter-Bold", color: "red" }}>*</Text>
-
-            </View>
-            <View>
-              <TextInput value={city} onChangeText={(city) => setcity(city)} placeholder='Surat' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, fontFamily: "Inter-Regular" }} />
-            </View>
-            {
-              cityerror ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please enter valid city name</Text> : <></>
-            }
-
-          </View>
-
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, fontFamily: "Inter-Bold", color: "#4D3951" }}>Salary Range</Text>
-              <Text style={{ fontSize: 16, fontFamily: "Inter-Bold", color: "red" }}>*</Text>
-
-            </View>
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <TextInput value={salary1} keyboardType='numeric' onChangeText={(salary) => setSalary1(salary)} placeholder='15000' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, width: '45%', fontFamily: "Inter-Regular" }} />
-
-              <View style={{ width: '10%', alignItems: "center" }}><Text style={{ color: "black", fontSize: 20 }}>-</Text></View>
-
-              <TextInput value={salary2} keyboardType='numeric' onChangeText={(salary) => setSalary2(salary)} placeholder='20000' placeholderTextColor={"#C0C0C0"} style={{ color: "#4D3951", borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5, width: '45%', fontFamily: "Inter-Regular" }} />
-            </View>
-            {
-              salary1error ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please enter valid starting salary number</Text> : <></>
-            }
-
-            {
-              salary2error ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please enter valid maximum salary number</Text> : <></>
-            }
-
-            {
-              invalidsalaryrange ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Invalid salary range</Text> : <></>
-            }
-          </View>
-
-          <View style={{ gap: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={{ fontSize: 16, fontFamily: "Inter-Bold", color: "#4D3951" }}>Description</Text>
-              <Text style={{ fontSize: 16, fontFamily: "Inter-Bold", color: "red" }}>*</Text>
-            </View>
-            <View>
-              <TextInput
-                value={description}
-                onChangeText={(desc) => setDescription(desc)}
-                placeholderTextColor={"#C0C0C0"}
-                editable
-                multiline
-                numberOfLines={6}
+          {/* Job Type */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{
+              fontSize: 14,
+              color: "#4D3951",
+              fontFamily: 'Inter-SemiBold',
+              marginBottom: 6
+            }}>Type of Job <Text style={{ color: "red" }}>*</Text></Text>
+            <View style={{ flexDirection: "row", marginBottom: 8 }}>
+              <TouchableOpacity
+                onPress={() => setJobType("Full Time")}
                 style={{
-                  padding: 0,
-                  textAlignVertical: 'top',
-                  color: 'black',
-                  fontFamily: "Inter-Regular",
-                  borderColor: "#BDBDBD", borderWidth: 1, borderRadius: 5, padding: 5
+                  paddingHorizontal: 14,
+                  paddingVertical: 8,
+                  borderRadius: 20,
+                  borderWidth: 1,
+                  borderColor: jobType == "Full Time" ? "#4D3951" : "#DDD",
+                  backgroundColor: jobType == "Full Time" ? "#4D3951" : "white",
+                  marginRight: 10
                 }}
-                placeholder="Job Description"
+              >
+                <Text style={{
+                  color: jobType == "Full Time" ? "white" : "#666",
+                  fontSize: 13,
+                  fontFamily: "Inter-Medium"
+                }}>Full Time</Text>
+              </TouchableOpacity>
 
+              <TouchableOpacity
+                onPress={() => setJobType("Part Time")}
+                style={{
+                  paddingHorizontal: 14,
+                  paddingVertical: 8,
+                  borderRadius: 20,
+                  borderWidth: 1,
+                  borderColor: jobType == "Part Time" ? "#4D3951" : "#DDD",
+                  backgroundColor: jobType == "Part Time" ? "#4D3951" : "white",
+                  marginRight: 10
+                }}
+              >
+                <Text style={{
+                  color: jobType == "Part Time" ? "white" : "#666",
+                  fontSize: 13,
+                  fontFamily: "Inter-Medium"
+                }}>Part Time</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => setJobType("Both")}
+                style={{
+                  paddingHorizontal: 14,
+                  paddingVertical: 8,
+                  borderRadius: 20,
+                  borderWidth: 1,
+                  borderColor: jobType == "Both" ? "#4D3951" : "#DDD",
+                  backgroundColor: jobType == "Both" ? "#4D3951" : "white"
+                }}
+              >
+                <Text style={{
+                  color: jobType == "Both" ? "white" : "#666",
+                  fontSize: 13,
+                  fontFamily: "Inter-Medium"
+                }}>Both</Text>
+              </TouchableOpacity>
+            </View>
+            {jobtypeerror && <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: "red", marginTop: 4 }}>Select job type</Text>}
+
+            {/* Night Shift */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+              <CheckBox
+                disabled={false}
+                value={nightShift}
+                onValueChange={setNightShift}
+                tintColors={{ true: '#4D3951', false: '#666' }}
+                boxType="square"
+                style={{ transform: [{ scale: 0.9 }], marginRight: 6 }}
               />
-              {
-                descriptionerror ? <Text style={{ color: "red", fontSize: 10, fontFamily: "Inter-Regular" }}>Please enter description</Text> : <></>
-              }
+              <Text style={{ color: '#4D3951', fontSize: 13, fontFamily: "Inter-Regular" }}>Night shift job</Text>
+            </View>
+          </View>
 
+          {/* Location Section */}
+          <View style={{
+            backgroundColor: '#F9F9F9',
+            padding: 14,
+            borderRadius: 10,
+            marginBottom: 16
+          }}>
+            <Text style={{
+              fontSize: 15,
+              color: "#4D3951",
+              fontFamily: "Inter-Bold",
+              marginBottom: 12
+            }}>Location</Text>
+
+            {/* Location Type */}
+            <View style={{ marginBottom: 16 }}>
+              <Text style={{
+                fontSize: 13,
+                color: "#4D3951",
+                fontFamily: "Inter-SemiBold",
+                marginBottom: 6
+              }}>Work Location <Text style={{ color: "red" }}>*</Text></Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                <TouchableOpacity
+                  onPress={() => setlocationType("Work From Office")}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 7,
+                    borderRadius: 18,
+                    borderWidth: 1,
+                    borderColor: locationType == "Work From Office" ? "#4D3951" : "#DDD",
+                    backgroundColor: locationType == "Work From Office" ? "#4D3951" : "white"
+                  }}
+                >
+                  <Text style={{
+                    color: locationType == "Work From Office" ? "white" : "#666",
+                    fontSize: 12,
+                    fontFamily: "Inter-Medium"
+                  }}>Work From Office</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => setlocationType("Work From Home")}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 7,
+                    borderRadius: 18,
+                    borderWidth: 1,
+                    borderColor: locationType == "Work From Home" ? "#4D3951" : "#DDD",
+                    backgroundColor: locationType == "Work From Home" ? "#4D3951" : "white"
+                  }}
+                >
+                  <Text style={{
+                    color: locationType == "Work From Home" ? "white" : "#666",
+                    fontSize: 12,
+                    fontFamily: "Inter-Medium"
+                  }}>Work From Home</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => setlocationType("Field Job")}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 7,
+                    borderRadius: 18,
+                    borderWidth: 1,
+                    borderColor: locationType == "Field Job" ? "#4D3951" : "#DDD",
+                    backgroundColor: locationType == "Field Job" ? "#4D3951" : "white"
+                  }}
+                >
+                  <Text style={{
+                    color: locationType == "Field Job" ? "white" : "#666",
+                    fontSize: 12,
+                    fontFamily: "Inter-Medium"
+                  }}>Field Job</Text>
+                </TouchableOpacity>
+              </View>
+              {loactionerror && <Text style={{ color: "red", fontSize: 11, fontFamily: "Inter-Regular", marginTop: 4 }}>Select location type</Text>}
             </View>
 
+            {/* Gender */}
+            <View>
+              <Text style={{
+                fontSize: 13,
+                color: "#4D3951",
+                fontFamily: "Inter-SemiBold",
+                marginBottom: 6
+              }}>Preferred Gender <Text style={{ color: "red" }}>*</Text></Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                <TouchableOpacity
+                  onPress={() => setgenderType("Male")}
+                  style={{
+                    paddingHorizontal: 14,
+                    paddingVertical: 7,
+                    borderRadius: 18,
+                    borderWidth: 1,
+                    borderColor: genderType == "Male" ? "#4D3951" : "#DDD",
+                    backgroundColor: genderType == "Male" ? "#4D3951" : "white"
+                  }}
+                >
+                  <Text style={{
+                    color: genderType == "Male" ? "white" : "#666",
+                    fontSize: 12,
+                    fontFamily: "Inter-Medium"
+                  }}>Male</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => setgenderType("Female")}
+                  style={{
+                    paddingHorizontal: 14,
+                    paddingVertical: 7,
+                    borderRadius: 18,
+                    borderWidth: 1,
+                    borderColor: genderType == "Female" ? "#4D3951" : "#DDD",
+                    backgroundColor: genderType == "Female" ? "#4D3951" : "white"
+                  }}
+                >
+                  <Text style={{
+                    color: genderType == "Female" ? "white" : "#666",
+                    fontSize: 12,
+                    fontFamily: "Inter-Medium"
+                  }}>Female</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => setgenderType("Any")}
+                  style={{
+                    paddingHorizontal: 14,
+                    paddingVertical: 7,
+                    borderRadius: 18,
+                    borderWidth: 1,
+                    borderColor: genderType == "Any" ? "#4D3951" : "#DDD",
+                    backgroundColor: genderType == "Any" ? "#4D3951" : "white"
+                  }}
+                >
+                  <Text style={{
+                    color: genderType == "Any" ? "white" : "#666",
+                    fontSize: 12,
+                    fontFamily: "Inter-Medium"
+                  }}>Any</Text>
+                </TouchableOpacity>
+              </View>
+              {gendererror && <Text style={{ color: "red", fontSize: 11, fontFamily: "Inter-Regular", marginTop: 4 }}>Select gender</Text>}
+            </View>
           </View>
 
-          <View style={{ alignItems: "center", marginBottom: 15 }}>
-            <TouchableOpacity onPress={validator} style={{ backgroundColor: "#1F8268", paddingHorizontal: 15, paddingVertical: 5, borderRadius: 5 }}><Text style={{ color: "white", fontSize: 18, fontWeight: "700" }}>Post</Text></TouchableOpacity>
+          {/* Skills */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{
+              fontSize: 14,
+              color: "#4D3951",
+              fontFamily: "Inter-SemiBold",
+              marginBottom: 6
+            }}>Required Skills <Text style={{ color: "red" }}>*</Text></Text>
+            <TextInput
+              value={skills}
+              onChangeText={setSkills}
+              placeholder='e.g., Computer, Communication, etc.'
+              placeholderTextColor="#999"
+              style={{
+                color: "#333",
+                borderWidth: 1,
+                borderColor: skillerror ? 'red' : "#DDD",
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                fontSize: 14,
+                fontFamily: 'Inter-Regular',
+                backgroundColor: '#fff'
+              }}
+            />
+            {skillerror && <Text style={{ color: "red", fontSize: 11, fontFamily: "Inter-Regular", marginTop: 4 }}>Enter required skills</Text>}
           </View>
 
+          {/* Education & Experience Row */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 }}>
+            <View style={{ width: '48%' }}>
+              <Text style={{
+                fontSize: 14,
+                color: "#4D3951",
+                fontFamily: "Inter-SemiBold",
+                marginBottom: 6
+              }}>Education <Text style={{ color: "red" }}>*</Text></Text>
+              <TextInput
+                value={education}
+                onChangeText={setEducation}
+                placeholder='e.g., Graduate'
+                placeholderTextColor="#999"
+                style={{
+                  color: "#333",
+                  borderWidth: 1,
+                  borderColor: educationError ? 'red' : "#DDD",
+                  borderRadius: 8,
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                  fontFamily: 'Inter-Regular',
+                  backgroundColor: '#fff'
+                }}
+              />
+              {educationError && <Text style={{ color: "red", fontSize: 11, fontFamily: "Inter-Regular", marginTop: 4 }}>Enter education</Text>}
+            </View>
+
+            <View style={{ width: '48%' }}>
+              <Text style={{
+                fontSize: 14,
+                color: "#4D3951",
+                fontFamily: "Inter-SemiBold",
+                marginBottom: 6
+              }}>Experience <Text style={{ color: "red" }}>*</Text></Text>
+              <TextInput
+                value={experience}
+                onChangeText={setExperience}
+                placeholder='e.g., 1-2 years'
+                placeholderTextColor="#999"
+                style={{
+                  color: "#333",
+                  borderWidth: 1,
+                  borderColor: experienceerror ? 'red' : "#DDD",
+                  borderRadius: 8,
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                  fontFamily: 'Inter-Regular',
+                  backgroundColor: '#fff'
+                }}
+              />
+              {experienceerror && <Text style={{ color: "red", fontSize: 11, fontFamily: "Inter-Regular", marginTop: 4 }}>Enter experience</Text>}
+            </View>
+          </View>
+
+          {/* Address */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{
+              fontSize: 14,
+              color: "#4D3951",
+              fontFamily: "Inter-SemiBold",
+              marginBottom: 6
+            }}>Address</Text>
+            <TextInput
+              value={address}
+              onChangeText={setAddress}
+              placeholder='Company address'
+              placeholderTextColor="#999"
+              multiline
+              style={{
+                color: "#333",
+                borderWidth: 1,
+                borderColor: "#DDD",
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                fontSize: 14,
+                fontFamily: 'Inter-Regular',
+                backgroundColor: '#fff',
+                minHeight: 60,
+                textAlignVertical: 'top'
+              }}
+            />
+          </View>
+
+          {/* Contact & Email Row */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 }}>
+            <View style={{ width: '48%' }}>
+              <Text style={{
+                fontSize: 14,
+                fontFamily: "Inter-SemiBold",
+                color: "#4D3951",
+                marginBottom: 6
+              }}>Mobile <Text style={{ color: "red" }}>*</Text></Text>
+              <TextInput
+                keyboardType='numeric'
+                maxLength={10}
+                value={contact}
+                onChangeText={setContact}
+                placeholder='10 digit number'
+                placeholderTextColor="#999"
+                style={{
+                  color: "#333",
+                  borderWidth: 1,
+                  borderColor: contacterror ? 'red' : "#DDD",
+                  borderRadius: 8,
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                  fontFamily: "Inter-Regular",
+                  backgroundColor: '#fff'
+                }}
+              />
+              {contacterror && <Text style={{ color: "red", fontSize: 11, fontFamily: "Inter-Regular", marginTop: 4 }}>Enter valid number</Text>}
+            </View>
+
+            <View style={{ width: '48%' }}>
+              <Text style={{
+                fontSize: 14,
+                fontFamily: "Inter-SemiBold",
+                color: "#4D3951",
+                marginBottom: 6
+              }}>Email</Text>
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder='abc@mail.com'
+                placeholderTextColor="#999"
+                style={{
+                  color: "#333",
+                  borderWidth: 1,
+                  borderColor: "#DDD",
+                  borderRadius: 8,
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                  fontFamily: "Inter-Regular",
+                  backgroundColor: '#fff'
+                }}
+              />
+            </View>
+          </View>
+
+          {/* City & Salary Row */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 }}>
+            <View style={{ width: '48%' }}>
+              <Text style={{
+                fontSize: 14,
+                fontFamily: "Inter-SemiBold",
+                color: "#4D3951",
+                marginBottom: 6
+              }}>City <Text style={{ color: "red" }}>*</Text></Text>
+              <TextInput
+                value={city}
+                onChangeText={setcity}
+                placeholder='e.g., Mumbai'
+                placeholderTextColor="#999"
+                style={{
+                  color: "#333",
+                  borderWidth: 1,
+                  borderColor: cityerror ? 'red' : "#DDD",
+                  borderRadius: 8,
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                  fontFamily: "Inter-Regular",
+                  backgroundColor: '#fff'
+                }}
+              />
+              {cityerror && <Text style={{ color: "red", fontSize: 11, fontFamily: "Inter-Regular", marginTop: 4 }}>Enter city</Text>}
+            </View>
+
+            <View style={{ width: '48%' }}>
+              <Text style={{
+                fontSize: 14,
+                fontFamily: "Inter-SemiBold",
+                color: "#4D3951",
+                marginBottom: 6
+              }}>Salary Range <Text style={{ color: "red" }}>*</Text></Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TextInput
+                  value={salary1}
+                  keyboardType='numeric'
+                  onChangeText={setSalary1}
+                  placeholder='Min'
+                  placeholderTextColor="#999"
+                  style={{
+                    flex: 1,
+                    color: "#333",
+                    borderWidth: 1,
+                    borderColor: salary1error ? 'red' : "#DDD",
+                    borderRadius: 8,
+                    paddingHorizontal: 10,
+                    paddingVertical: 8,
+                    fontSize: 14,
+                    fontFamily: "Inter-Regular",
+                    backgroundColor: '#fff'
+                  }}
+                />
+                <Text style={{ marginHorizontal: 8, color: '#666', fontSize: 16 }}>-</Text>
+                <TextInput
+                  value={salary2}
+                  keyboardType='numeric'
+                  onChangeText={setSalary2}
+                  placeholder='Max'
+                  placeholderTextColor="#999"
+                  style={{
+                    flex: 1,
+                    color: "#333",
+                    borderWidth: 1,
+                    borderColor: salary2error ? 'red' : "#DDD",
+                    borderRadius: 8,
+                    paddingHorizontal: 10,
+                    paddingVertical: 8,
+                    fontSize: 14,
+                    fontFamily: "Inter-Regular",
+                    backgroundColor: '#fff'
+                  }}
+                />
+              </View>
+              {(salary1error || salary2error || invalidsalaryrange) && (
+                <Text style={{ color: "red", fontSize: 11, fontFamily: "Inter-Regular", marginTop: 4 }}>
+                  {salary1error ? 'Enter min salary' : salary2error ? 'Enter max salary' : 'Invalid range'}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          {/* Description */}
+          <View style={{ marginBottom: 20 }}>
+            <Text style={{
+              fontSize: 14,
+              fontFamily: "Inter-SemiBold",
+              color: "#4D3951",
+              marginBottom: 6
+            }}>Job Description <Text style={{ color: "red" }}>*</Text></Text>
+            <TextInput
+              value={description}
+              onChangeText={setDescription}
+              placeholderTextColor="#999"
+              multiline
+              numberOfLines={4}
+              style={{
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                textAlignVertical: 'top',
+                color: '#333',
+                fontFamily: "Inter-Regular",
+                borderWidth: 1,
+                borderColor: descriptionerror ? 'red' : "#DDD",
+                borderRadius: 8,
+                minHeight: 80,
+                fontSize: 14,
+                backgroundColor: '#fff'
+              }}
+              placeholder="Describe job responsibilities..."
+            />
+            {descriptionerror && <Text style={{ color: "red", fontSize: 11, fontFamily: "Inter-Regular", marginTop: 4 }}>Enter description</Text>}
+          </View>
+
+          {/* Submit Button */}
+          <TouchableOpacity
+            onPress={validator}
+            style={{
+              backgroundColor: "#1F8268",
+              paddingHorizontal: 20,
+              paddingVertical: 12,
+              borderRadius: 8,
+              alignItems: 'center',
+              marginBottom: 10,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.2,
+              shadowRadius: 3,
+              elevation: 3
+            }}
+          >
+            <Text style={{
+              color: "white",
+              fontSize: 16,
+              fontFamily: "Inter-Bold"
+            }}>Post Job</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
 
+      {/* Loading Modal */}
       <Modal
-        animationType="slide"
+        animationType="fade"
         transparent={true}
         visible={modalLoading}
-        onRequestClose={() => { setModalLoading(!modalLoading); }}
+        onRequestClose={() => setModalLoading(false)}
       >
-
-        <View style={{ justifyContent: "center", alignItems: "center", flex: 1, backgroundColor: "rgba(0,0,0,0.8)" }}>
+        <View style={{
+          justifyContent: "center",
+          alignItems: "center",
+          flex: 1,
+          backgroundColor: "rgba(0,0,0,0.85)"
+        }}>
           <Image
-            style={{ width: "50%", height: "50%", resizeMode: 'center' }}
+            style={{ width: 120, height: 120, borderRadius: 10 }}
             source={loadinggif}
           />
+          <Text style={{
+            color: "white",
+            fontSize: 16,
+            marginTop: 15,
+            fontFamily: "Inter-Medium"
+          }}>Creating job post...</Text>
         </View>
-
       </Modal>
 
+      {/* Success Modal */}
       <Modal
-        animationType="slide"
+        animationType="fade"
         transparent={true}
         visible={modalSuccess}
-        onRequestClose={() => { setModalSuccess(!modalSuccess); }}
+        onRequestClose={() => setModalSuccess(false)}
       >
-
-        <View style={{ justifyContent: "center", alignItems: "center", flex: 1, backgroundColor: "rgba(0,0,0,0.8)" }}>
-          <Image
-            style={{ width: "50%", height: "50%", resizeMode: 'center' }}
-
-            source={successgif}
-          />
+        <View style={{
+          justifyContent: "center",
+          alignItems: "center",
+          flex: 1,
+          backgroundColor: "rgba(0,0,0,0.85)"
+        }}>
+          <View style={{
+            backgroundColor: "white",
+            padding: 25,
+            borderRadius: 15,
+            alignItems: "center",
+            width: '80%'
+          }}>
+            <Image
+              style={{ width: 100, height: 100, marginBottom: 15 }}
+              source={successgif}
+            />
+            <Text style={{
+              color: "#1F8268",
+              fontSize: 18,
+              fontFamily: "Inter-Bold",
+              marginBottom: 5
+            }}>Success!</Text>
+            <Text style={{
+              color: "#666",
+              fontSize: 14,
+              fontFamily: "Inter-Regular",
+              textAlign: 'center'
+            }}>Job posted successfully</Text>
+          </View>
         </View>
-
       </Modal>
-    </View>
+    </KeyboardAvoidingView>
   )
 }
 

@@ -15,18 +15,23 @@ const LogoutHomeScreen = () => {
     const [otp, setOtp] = useState(null);
     const [myOTP, setMyOTP] = useState(null);
     const [loader, setloader] = useState(false);
-    const newslogo = require("../../assets/news.png");
-    const gallerylogo = require("../../assets/gallery.png");
-    const emergencylogo = require("../../assets/emergency.png");
-    const ourteamlogo = require("../../assets/our_team.png");
-    const aboutuslogo = require("../../assets/about_us.png");
-    const matrimoniallogo = require("../../assets/matrimonial.png");
-    const joblogo = require("../../assets/job.png");
-    const memberlistlogo = require("../../assets/member_list.png");
-    const advancesearchlogo = require("../../assets/advance_search.png");
+    const newslogo = require("../../assets/newslogo.png");
+    const gallerylogo = require("../../assets/album.png");
+    const emergencylogo = require("../../assets/telephone.png");
+    const ourteamlogo = require("../../assets/team.png");
+    const aboutuslogo = require("../../assets/aboutus.png");
+    const matrimoniallogo = require("../../assets/matrimoni.png");
+    const joblogo = require("../../assets/office.png");
+    const memberlistlogo = require("../../assets/member.png");
+    const advancesearchlogo = require("../../assets/jobs.png");
     const [invalidOTP, setInvalidOTP] = useState(false);
     const [invalidMob, setinvalidMob] = useState(false);
     const navigation = useNavigation();
+
+    const dividerColor = "#eef1f5ff"; // light gray
+
+
+
 
 
     const mobilenumbervalidator = () => {
@@ -37,23 +42,6 @@ const LogoutHomeScreen = () => {
             setinvalidMob(true)
         }
     };
-
-    // useEffect(() => {
-    //     onPhoneNumberPressed(); // Automatically trigger SMS Retriever when the screen mounts
-    // }, []);
-
-    // const onPhoneNumberPressed = async () => {
-    //     try {
-    //         const phoneNumber = await SmsRetriever.requestPhoneNumber(); // Trigger SMS Retriever
-    //         console.log(phoneNumber);
-    //         if (phoneNumber) {
-    //             const extractedNumber = phoneNumber.replace('+91', '').trim(); // Extract number
-    //             setMobileNo(extractedNumber); // Set the extracted number to the input
-    //         }
-    //     } catch (error) {
-    //         console.log(JSON.stringify(error));
-    //     }
-    // };
 
     const mobileNumberSender = async () => {
         if (mobileno) {
@@ -133,119 +121,414 @@ const LogoutHomeScreen = () => {
         <View style={{ flex: 1, backgroundColor: "white" }}>
             <Header2 />
             <SearchBar placeholder="Search Members" img={searchlogo} />
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            <View
+
                 style={{ flex: 1 }}
             >
-                <ScrollView>
-                    <View style={{ gap: 15, marginTop: 10 }}>
-                        <View style={{ flexDirection: "row", width: "100%", alignSelf: "center" }}>
-                            <View style={{ width: "33%", justifyContent: "flex-end" }}>
-                                {/* <TouchableOpacity onPress={() => navigation.navigate("Registration", { id: 5 })} style={{ alignItems: "center", gap: 5 }}> */}
-                                <TouchableOpacity onPress={() => navigation.navigate("Navigation_News")} style={{ alignItems: "center", gap: 5 }}>
-                                    <Image source={newslogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>NEWS</Text>
-                                </TouchableOpacity>
-                            </View>
+                <ScrollView keyboardShouldPersistTaps='handled' contentContainerStyle={{ paddingBottom: 20 }}>
+                    <View style={{}}>
 
-                            <View style={{ width: "33%", justifyContent: "flex-end" }}>
-                                <TouchableOpacity style={{ alignItems: "center", gap: 5 }} onPress={() => navigation.navigate("NavigationGallery")}><Image source={gallerylogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>GALLERY</Text></TouchableOpacity>
-                            </View>
-
-                            <View style={{ width: "33%", justifyContent: "flex-end" }}>
-                                <TouchableOpacity style={{ alignItems: "center", gap: 5 }} onPress={() => navigation.navigate("Navigation_Emergency")}>
-                                    <Image source={emergencylogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>HELPLINE</Text>
+                        {/* ROW 1 */}
+                        <View style={{ flexDirection: "row", borderBottomWidth: 1, borderColor: dividerColor }}>
+                            {[
+                                { label: "NEWS", icon: newslogo, onPress: () => navigation.navigate("Navigation_News") },
+                                { label: "GALLERY", icon: gallerylogo, onPress: () => navigation.navigate("NavigationGallery") },
+                                { label: "HELPLINE", icon: emergencylogo, onPress: () => navigation.navigate("Navigation_Emergency") },
+                            ].map((item, index) => (
+                                <TouchableOpacity
+                                    key={index}
+                                    onPress={item.onPress}
+                                    style={{
+                                        width: "33.33%",
+                                        alignItems: "center",
+                                        paddingVertical: 18,
+                                        borderRightWidth: index !== 2 ? 1 : 0,
+                                        borderColor: dividerColor,
+                                    }}
+                                >
+                                    <Image source={item.icon} style={{ height: 45, width: 45 }} />
+                                    <Text style={{ marginTop: 6, color: "gray", fontSize: 14, fontFamily: "Inter-Medium" }}>
+                                        {item.label}
+                                    </Text>
                                 </TouchableOpacity>
-                            </View>
+                            ))}
                         </View>
 
-                        <View style={{ flexDirection: "row", width: "100%", alignSelf: "center" }}>
-                            <View style={{ width: "33%", justifyContent: "flex-end" }}>
-                                <TouchableOpacity style={{ alignItems: "center", gap: 5 }} onPress={() => navigation.navigate("NavigationOurTeam")}>
-                                    <Image source={ourteamlogo} style={{ height: 45, width: 45 }} /><Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>OUR TEAM</Text>
-                                </TouchableOpacity>
-                            </View>
+                        {/* ROW 2 */}
+                        <View style={{ flexDirection: "row", borderBottomWidth: 1, borderColor: dividerColor }}>
+                            {[
+                                { label: "OUR TEAM", icon: ourteamlogo, onPress: () => navigation.navigate("NavigationOurTeam") },
+                                { label: "ABOUT US", icon: aboutuslogo },
+                                { label: "MATRIMONIAL", icon: matrimoniallogo },
+                            ].map((item, index) => (
+                                <TouchableOpacity
+                                    key={index}
+                                    onPress={item.onPress}
+                                    activeOpacity={0.7}
+                                    style={{
+                                        width: "33.33%",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        paddingVertical: 16,
+                                        paddingHorizontal: 6, // 👈 important
+                                        borderRightWidth: index !== 2 ? 1 : 0,
+                                        borderColor: dividerColor,
+                                    }}
+                                >
+                                    <Image
+                                        source={item.icon}
+                                        style={{ height: 45, width: 45, resizeMode: "contain" }}
+                                    />
 
-                            <View style={{ width: "33%", justifyContent: "flex-end" }}>
-                                <TouchableOpacity style={{ alignItems: "center", gap: 5 }}>
-                                    <Image source={aboutuslogo} style={{ height: 50, width: 49 }} /><Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>ABOUT US</Text>
+                                    <Text
+                                        numberOfLines={2}           // 👈 allow wrap
+                                        textAlign="center"
+                                        style={{
+                                            marginTop: 6,
+                                            color: "gray",
+                                            fontSize: 13,             // 👈 slight small
+                                            textAlign: "center",
+                                            fontFamily: "Inter-Medium",
+                                            lineHeight: 16,
+                                        }}
+                                    >
+                                        {item.label}
+                                    </Text>
                                 </TouchableOpacity>
-                            </View>
-                            <View style={{ width: "33%", justifyContent: "flex-end" }}>
-                                <TouchableOpacity style={{ alignItems: "center", gap: 5 }}>
-                                    <Image source={matrimoniallogo} style={{ height: 45, width: 45 }} />
-                                    <Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>MATRIMONIAL</Text>
-                                </TouchableOpacity>
-                            </View>
-
+                            ))}
                         </View>
 
-                        <View style={{ flexDirection: "row", width: "100%", alignSelf: "center" }}>
 
-                            <View style={{ width: "33%", justifyContent: "flex-end" }}>
-                                <TouchableOpacity style={{ alignItems: "center", gap: 5, }}>
-                                    <Image source={joblogo} style={{ height: 45, width: 45 }} />
-                                    <Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>JOB</Text>
+                        {/* ROW 3 */}
+                        <View style={{ flexDirection: "row" }}>
+                            {[
+                                { label: "JOB", icon: joblogo },
+                                { label: "MEMBER LIST", icon: memberlistlogo, onPress: () => navigation.navigate("Navigation_MemberList") },
+                                { label: "ADVANCE\nSEARCH", icon: advancesearchlogo },
+                            ].map((item, index) => (
+                                <TouchableOpacity
+                                    key={index}
+                                    onPress={item.onPress}
+                                    style={{
+                                        width: "33.33%",
+                                        alignItems: "center",
+                                        paddingVertical: 18,
+                                        borderRightWidth: index !== 2 ? 1 : 0,
+                                        borderColor: dividerColor,
+                                    }}
+                                >
+                                    <Image source={item.icon} style={{ height: 40, width: 40 }} />
+                                    <Text
+                                        style={{
+                                            marginTop: 6,
+                                            color: "gray",
+                                            fontSize: 14,
+                                            fontFamily: "Inter-Medium",
+                                            textAlign: "center",
+                                        }}
+                                    >
+                                        {item.label}
+                                    </Text>
                                 </TouchableOpacity>
-                            </View>
-
-
-                            <View style={{ width: "33%" }}>
-                                <TouchableOpacity style={{ alignItems: "center", gap: 5 }} onPress={() => navigation.navigate("Navigation_MemberList")}>
-                                    <Image source={memberlistlogo} style={{ height: 45, width: 30 }} /><Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>MEMBER LIST</Text>
-                                </TouchableOpacity>
-                            </View>
-
-                            <View style={{ width: "33%" }}>
-                                <TouchableOpacity style={{ alignItems: "center", gap: 5 }}>
-                                    <Image source={advancesearchlogo} style={{ height: 35, width: 35 }} />
-                                    <View style={{ alignItems: "center" }}>
-                                        <Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>ADVANCE</Text>
-                                        <Text style={{ color: "gray", fontSize: 14, fontFamily: 'Inter-Medium' }}>SEARCH</Text>
-                                    </View>
-                                </TouchableOpacity>
-                            </View>
+                            ))}
                         </View>
+
                     </View>
+
+
+                    {/* Glass Card */}
+                    <View style={{
+                        margin: 15,
+                        padding: 8,
+
+                        borderRadius: 18,
+                        backgroundColor: '#fff', // 👈 transparent look
+                        shadowColor: '#000',
+                        shadowOffset: { width: 0, height: 6 },
+                        shadowOpacity: 0.25,
+                        shadowRadius: 8,
+                        elevation: 8,
+                    }}>
+
+                        {/* Title */}
+                        <Text style={{
+                            fontSize: 20,
+                            fontFamily: 'Inter-SemiBold',
+                            color: '#1E2A3A',
+                            textAlign: 'center',
+
+                        }}>
+                            Login with OTP
+                        </Text>
+
+                        <Text style={{
+                            fontSize: 14,
+                            fontFamily: 'Inter-Regular',
+                            color: '#666',
+                            textAlign: 'center',
+                            marginTop: 6,
+                            marginBottom: 14
+                        }}>
+                            Enter your mobile number to receive OTP
+                        </Text>
+
+                        {/* Mobile Input */}
+                        <View style={{
+                            flexDirection: 'row',
+                            borderWidth: 1,
+                            borderColor: invalidMob ? 'red' : '#ddd',
+                            borderRadius: 12,
+
+                            overflow: 'hidden',
+                            backgroundColor: 'rgba(255,255,255,0.6)'
+
+                        }}>
+                            <View style={{
+                                paddingHorizontal: 14,
+                                justifyContent: 'center',
+                                backgroundColor: '#f4f4f4'
+                            }}>
+                                <Text style={{
+                                    fontSize: 16,
+                                    fontFamily: 'Inter-Medium',
+                                    color: '#333'
+                                }}>
+                                    +91
+                                </Text>
+                            </View>
+
+                            <TextInput
+                                value={mobileno}
+                                onChangeText={(t) => {
+                                    setMobileNo(t);
+                                    setinvalidMob(false);
+                                }}
+                                placeholder="Enter Mobile Number"
+                                keyboardType="number-pad"
+                                maxLength={10}
+                                placeholderTextColor="#999"
+                                style={{
+                                    flex: 1,
+                                    paddingHorizontal: 12,
+                                    paddingVertical: 10,
+                                    fontSize: 16,
+                                    fontFamily: 'Inter-Regular',
+                                    color: '#333'
+                                }}
+                            />
+                        </View>
+
+                        {invalidMob && (
+                            <Text style={{
+                                color: 'red',
+                                fontSize: 12,
+                                marginTop: 6,
+                                fontFamily: 'Inter-Regular'
+                            }}>
+                                Invalid Mobile Number
+                            </Text>
+                        )}
+
+                        {/* Get OTP Button */}
+                        <TouchableOpacity
+                            onPress={mobilenumbervalidator}
+                            style={{
+                                backgroundColor: '#FF7A18',
+
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                marginTop: 14,
+
+                                shadowColor: '#FF7A18',
+                                shadowOpacity: 0.4,
+                                shadowRadius: 6,
+                                elevation: 4
+                            }}
+                        >
+                            <Text style={{
+                                color: '#fff',
+                                textAlign: 'center',
+                                fontSize: 16,
+                                fontFamily: 'Inter-SemiBold'
+                            }}>
+                                Get OTP
+                            </Text>
+                        </TouchableOpacity>
+
+                        {/* Divider */}
+                        <View style={{
+                            height: 1,
+                            backgroundColor: '#e5e5e5',
+                            marginVertical: 14
+
+                        }} />
+
+                        {/* Info Section */}
+                        <View style={{ gap: 8 }}>
+                            <View style={{
+                                flexDirection: 'row',
+                                alignItems: 'center'
+                            }}>
+                                <Text style={{
+                                    color: '#007AFF',
+                                    fontSize: 13,
+                                    marginRight: 8
+                                }}>
+                                    ✓
+                                </Text>
+                                <Text style={{
+                                    fontSize: 13,
+                                    color: '#333',
+                                    fontFamily: 'Inter-Regular'
+                                }}>
+                                    Register & Connect with Community
+                                </Text>
+                            </View>
+
+                            <View style={{
+                                flexDirection: 'row',
+                                alignItems: 'center'
+                            }}>
+                                <Text style={{
+                                    color: '#FF7A18',
+                                    fontSize: 13,
+                                    marginRight: 8
+                                }}>
+                                    ✓
+                                </Text>
+                                <Text style={{
+                                    fontSize: 13,
+                                    color: '#333',
+                                    fontFamily: 'Inter-Regular'
+                                }}>
+                                    Explore Features without Login
+                                </Text>
+                            </View>
+                        </View>
+
+                    </View>
+
+                    {/* Privacy Policy Links */}
+                    {/* <View style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        marginBottom: 20,
+                        paddingHorizontal: 20
+                    }}>
+                        <TouchableOpacity>
+                            <Text style={{
+                                color: "#007AFF",
+                                fontSize: 14,
+                                fontFamily: 'Inter-Regular',
+                                marginHorizontal: 10
+                            }}>Privacy Policy</Text>
+                        </TouchableOpacity>
+
+                        <Text style={{
+                            color: "#999",
+                            fontSize: 14,
+                            fontFamily: 'Inter-Regular'
+                        }}>|</Text>
+
+                        <TouchableOpacity>
+                            <Text style={{
+                                color: "#007AFF",
+                                fontSize: 14,
+                                fontFamily: 'Inter-Regular',
+                                marginHorizontal: 10
+                            }}>Terms & Conditions</Text>
+                        </TouchableOpacity>
+                    </View> */}
                 </ScrollView>
-
-
-
-                <View style={{ backgroundColor: "white", margin: 10, paddingHorizontal: 20, shadowColor: "black", shadowOffset: 5, elevation: 8, width: "90%", alignSelf: "center", marginTop: 10, paddingVertical: 25, borderRadius: 5, marginBottom: 20 }}>
-                    <View style={{ flexDirection: "row", borderRadius: 5, borderColor: "black", borderWidth: 2, }}>
-                        <View style={{ borderRightColor: "black", borderRightWidth: 2, justifyContent: "center", paddingHorizontal: 8, paddingVertical: 5 }}><Text style={{ padding: 5, fontSize: 17, color: "black", fontFamily: 'Inter-Bold' }}>+91</Text></View>
-                        <View><TextInput value={mobileno} onChangeText={(mob) => setMobileNo(mob)} keyboardType="numeric" placeholder='Enter Mobile No' placeholderTextColor={"gray"} style={{ marginLeft: 5, color: "black", fontSize: 14, fontFamily: 'Inter-Medium', width: "190%" }} maxLength={10} /></View>
-                    </View>
-                    {invalidMob ? <View><Text style={{ color: "red", fontSize: 13, fontFamily: 'Inter-Regular' }}>Invalid Mobile Number</Text></View> : <></>}
-
-                    <View style={{ marginHorizontal: 35, marginTop: 35 }}><TouchableOpacity onPress={mobilenumbervalidator} style={{ backgroundColor: "#0F71BA", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 7 }}>
-                        <Text style={{ fontSize: 14, color: "white", textAlign: "center", fontFamily: 'Inter-SemiBold' }}>Login With OTP</Text>
-                    </TouchableOpacity>
-
-                    </View>
-                </View>
-
-
-            </KeyboardAvoidingView>
+            </View>
 
             {loader ? (
-                <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: "rgba(0,0,0,0.5)" }}>
-                    <ActivityIndicator size="large" color="red" animating={loader} />
+                <View style={{
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: "rgba(0,0,0,0.5)"
+                }}>
+                    <ActivityIndicator size="large" color="#007AFF" animating={loader} />
                 </View>
-            ) : <></>}
+            ) : null}
 
             <Modal
                 animationType="slide"
                 transparent={true}
                 visible={otpModal}
                 onRequestClose={() => { setOtpModal(false) }}>
-                <View style={{ backgroundColor: "rgba(0,0,0,0.5)", flex: 1, justifyContent: "center", alignItems: "center" }}>
-                    <View style={{ width: "80%", backgroundColor: "white", paddingHorizontal: 20, paddingVertical: 20, borderRadius: 5 }}>
-                        <Text style={{ color: "black", fontSize: 20, fontFamily: "Inter-Bold", fontFamily: 'Inter-Regular' }}>Enter OTP {myOTP} </Text>
-                        {
-                            invalidOTP ? <View><Text style={{ color: "red", fontSize: 14 }}>Invalid OTP</Text></View> : <></>
-                        }
-                        <TextInput keyboardType='numeric' onChangeText={(otp) => setOtp(otp)} placeholder='Enter OTP' style={{ borderBottomWidth: 1, borderBottomColor: "black", color: "black", padding: 5, fontFamily: 'Inter-Regular' }} placeholderTextColor={"gray"} />
-                        <TouchableOpacity onPress={otpVerifier} style={{ borderRadius: 5, paddingHorizontal: 15, paddingVertical: 8, backgroundColor: otp && otp.length === 4 ? "#0F71BA" : "gray", marginTop: 10, alignSelf: "center" }}><Text style={{ color: "white", fontSize: 18, fontFamily: 'Inter-SemiBold' }}>Submit</Text></TouchableOpacity>
+                <View style={{
+                    backgroundColor: "rgba(0,0,0,0.5)",
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center"
+                }}>
+                    <View style={{
+                        width: "85%",
+                        backgroundColor: "white",
+                        paddingHorizontal: 25,
+                        paddingVertical: 25,
+                        borderRadius: 10
+                    }}>
+                        <Text style={{
+                            color: "#333",
+                            fontSize: 20,
+                            fontFamily: 'Inter-SemiBold',
+                            marginBottom: 15
+                        }}>Enter OTP {myOTP}</Text>
+
+
+
+                        <TextInput
+                            keyboardType='numeric'
+                            onChangeText={(otp) => setOtp(otp)}
+                            placeholder='Enter OTP'
+                            style={{
+                                borderWidth: 1,
+                                borderColor: "#ddd",
+                                borderRadius: 5,
+                                color: "#333",
+                                paddingHorizontal: 15,
+                                paddingVertical: 12,
+                                fontSize: 16,
+                                fontFamily: 'Inter-Regular',
+                                marginBottom: 20
+                            }}
+                            placeholderTextColor={"#999"}
+                            maxLength={6}
+                        />
+                        {invalidOTP ? (
+                            <Text style={{
+                                color: "red",
+                                fontSize: 14,
+                                fontFamily: 'Inter-Regular',
+                                marginBottom: 10
+                            }}>Invalid OTP</Text>
+                        ) : null}
+
+                        <TouchableOpacity
+                            onPress={otpVerifier}
+                            style={{
+                                borderRadius: 5,
+                                paddingHorizontal: 20,
+                                paddingVertical: 12,
+                                backgroundColor: otp && otp.length >= 4 ? "#007AFF" : "#ccc",
+                                alignSelf: "stretch"
+                            }}
+                            disabled={!otp || otp.length < 4}
+                        >
+                            <Text style={{
+                                color: "white",
+                                fontSize: 16,
+                                fontFamily: 'Inter-SemiBold',
+                                textAlign: 'center'
+                            }}>Submit</Text>
+                        </TouchableOpacity>
                     </View>
                 </View>
             </Modal>
